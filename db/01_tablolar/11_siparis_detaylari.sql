@@ -1,0 +1,2 @@
+-- Görev Tanımı: 11_siparis_detaylari.sql tablosu
+-- Sahibi: Buğra | Görev: B-03

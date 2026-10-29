@@ -1,0 +1,2 @@
+-- Görev Tanımı: 13_cari_hareketler.sql tablosu
+-- Sahibi: Emin | Görev: E-04

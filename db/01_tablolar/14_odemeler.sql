@@ -1,0 +1,2 @@
+-- Görev Tanımı: 14_odemeler.sql tablosu
+-- Sahibi: Emin | Görev: E-05

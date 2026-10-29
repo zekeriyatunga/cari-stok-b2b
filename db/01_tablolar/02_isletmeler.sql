@@ -1,0 +1,2 @@
+-- Görev Tanımı: 02_isletmeler.sql tablosu
+-- Sahibi: Zekeriya | Görev: Z-02

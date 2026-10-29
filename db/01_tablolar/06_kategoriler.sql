@@ -1,0 +1,2 @@
+-- Görev Tanımı: 06_kategoriler.sql tablosu
+-- Sahibi: Yoldaş | Görev: Yo-01

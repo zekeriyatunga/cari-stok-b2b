@@ -1,0 +1,2 @@
+-- Görev Tanımı: 04_kullanici_rolleri.sql tablosu
+-- Sahibi: Zekeriya | Görev: Z-03

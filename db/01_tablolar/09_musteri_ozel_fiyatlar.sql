@@ -1,0 +1,2 @@
+-- Görev Tanımı: 09_musteri_ozel_fiyatlar.sql tablosu
+-- Sahibi: Yoldaş | Görev: Yo-04
