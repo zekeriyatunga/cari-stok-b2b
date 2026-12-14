@@ -135,3 +135,8 @@
 -- UPDATE Kategoriler SET ust_kategori_id = (SELECT kategori_id FROM Kategoriler WHERE kod = 'MEDIKAL') WHERE kod = 'GIDA-ICECEK' RETURNING kod, ust_kategori_id;
 -- Sonuç: ('GIDA-ICECEK', 1)
 
+-- Deneme 20 (Tur4): Kimlikleri elle verilen iki kategoriyi tek INSERT ile karşılıklı üst yapma (A'nın üstü B, B'nin üstü A)
+-- INSERT INTO Kategoriler (kategori_id, ust_kategori_id, kod, ad) VALUES (901, 902, 'DONGU-A', 'Döngü A'), (902, 901, 'DONGU-B', 'Döngü B');
+-- Hata Mesajı: ERROR: Kategori döngüsü: DONGU-B kategorisi kendi alt dalındaki bir kategoriye (kategori_id=901) bağlanamaz
+-- Tetiklenen Kısıt: trg_kategori_dongu_engel (tetikleyici; ikinci satır işlenirken zincirdeki ilk satırın ust_kategori_id değeri kaydın kendisi)
+

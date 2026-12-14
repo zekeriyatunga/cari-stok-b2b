@@ -7,7 +7,9 @@
 --   1) aktif çerçeve sözleşmedeki sabit fiyat
 --   2) müşteriye özel fiyat
 --   3) alıcıya atanmış fiyat listesinde miktarın düştüğü kademe (listeler öncelik sırasıyla)
---   4) varyantın liste fiyatı (temel birim dışında bir birim istenirse çarpanla çevrilir)
+--   4) varyantın liste fiyatı
+-- İstenen birim temel birim değilse ve o birimde fiyat bulunamazsa aynı arama temel birimde
+-- (miktar temel birime çevrilerek) yapılır, bulunan fiyat birim çarpanıyla çevrilir.
 
 CREATE OR REPLACE FUNCTION fn_efektif_birim_fiyat(
     p_satici_id INT,
@@ -24,6 +26,7 @@ AS $$
 DECLARE
     v_fiyat NUMERIC(15,2);
     v_urun_id INT;
+    v_temel_birim_id SMALLINT;
 BEGIN
     SELECT sk.sabit_birim_fiyat INTO v_fiyat
       FROM Sozlesme_Kalemleri sk
@@ -81,6 +84,17 @@ BEGIN
         RAISE EXCEPTION 'Varyant bulunamadı (varyant_id=%)', p_varyant_id;
     END IF;
 
-    RETURN round(v_fiyat * fn_birim_cevir(v_urun_id, p_birim_id, 1), 2);
+    SELECT temel_birim_id INTO v_temel_birim_id
+      FROM Urunler
+     WHERE urun_id = v_urun_id;
+
+    IF p_birim_id <> v_temel_birim_id THEN
+        RETURN round(
+            fn_efektif_birim_fiyat(p_satici_id, p_alici_id, p_varyant_id, v_temel_birim_id,
+                                   fn_birim_cevir(v_urun_id, p_birim_id, p_miktar), p_tarih)
+            * fn_birim_cevir(v_urun_id, p_birim_id, 1), 2);
+    END IF;
+
+    RETURN v_fiyat;
 END;
 $$;
