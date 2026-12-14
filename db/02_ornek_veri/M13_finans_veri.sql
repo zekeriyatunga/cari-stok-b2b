@@ -90,14 +90,23 @@ INSERT INTO Odemeler (odeme_no, odeyen_isletme_id, alan_isletme_id, yontem_id, p
 INSERT INTO Cari_Risk_Limitleri (
     alacakli_isletme_id, borclu_isletme_id, para_birimi_id,
     acik_hesap_limiti, cek_senet_limiti, siparis_engelle_mi
-) VALUES (
-    1,
-    2,
-    (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'),
-    150000.00,
-    250000.00,
-    TRUE
-);
+) VALUES
+    (
+        1,
+        2,
+        (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'),
+        150000.00,
+        250000.00,
+        TRUE
+    ),
+    (
+        2,
+        1,
+        (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'),
+        50000.00,
+        0.00,
+        TRUE
+    );
 
 INSERT INTO Cari_Mutabakatlar (
     alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay,
