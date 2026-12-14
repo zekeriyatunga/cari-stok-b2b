@@ -158,3 +158,4 @@ Sütun satırı okuma: `PK` birincil anahtar, `FK→Tablo` yabancı anahtar, `UQ
 - `karsi_taraf_belge_adedi` INT CHECK(>=0)
 - `durum` VARCHAR(10) NOT NULL CHECK IN('BEKLIYOR','MUTABIK','ITIRAZ')
 - *Tablo kısıtı:* UQ(alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay, tip)
+- *Tablo kısıtı:* CHECK(alacakli_isletme_id <> borclu_isletme_id)
