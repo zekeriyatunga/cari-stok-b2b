@@ -1,6 +1,6 @@
 # M9 Lojistik ve irsaliye  (M09)
 
-**Sahibi:** Bugra · **Tablo numaraları:** 61–68 · **Adet:** 8
+**Sahibi:** Yoldas · **Tablo numaraları:** 61–68 · **Adet:** 8
 
 Sütun satırı okuma: `PK` birincil anahtar, `FK→Tablo` yabancı anahtar, `UQ` benzersiz, `NOT NULL` boş olamaz, `CHECK(...)` koşul, `DEFAULT` varsayılan değer. İtalik satırlar tablo düzeyi kısıtlardır (ör. `UQ(a, b)`, bileşik FK, kısmi unique index).
 

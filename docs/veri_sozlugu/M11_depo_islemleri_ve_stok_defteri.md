@@ -1,6 +1,6 @@
 # M11 Depo işlemleri ve stok defteri  (M11)
 
-**Sahibi:** Bugra · **Tablo numaraları:** 74–78 · **Adet:** 5
+**Sahibi:** Yoldas · **Tablo numaraları:** 74–78 · **Adet:** 5
 
 Sütun satırı okuma: `PK` birincil anahtar, `FK→Tablo` yabancı anahtar, `UQ` benzersiz, `NOT NULL` boş olamaz, `CHECK(...)` koşul, `DEFAULT` varsayılan değer. İtalik satırlar tablo düzeyi kısıtlardır (ör. `UQ(a, b)`, bileşik FK, kısmi unique index).
 
