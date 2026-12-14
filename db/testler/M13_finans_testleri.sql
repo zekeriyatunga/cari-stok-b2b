@@ -50,3 +50,31 @@
 -- Hata Mesajı: ERROR: new row for relation "odemeler" violates check constraint "chk_odemeler_tutar"
 -- Detay: DETAIL:  Failing row contains (5, ODM-HATA-2, 1, 2, 2, 1, 1.0000, 0.00, 2027-01-10, null, ONAYLANDI).
 -- Tetiklenen Kısıt: chk_odemeler_tutar (CHECK tutar > 0)
+
+-- ============================================================================
+-- Em-07: Cari_Risk_Limitleri (93) ve Cari_Mutabakatlar (94) Kısıt Denemeleri
+-- ============================================================================
+
+-- Deneme 9 (Em-07): Negatif açık hesap limiti girme
+-- INSERT INTO Cari_Risk_Limitleri (alacakli_isletme_id, borclu_isletme_id, para_birimi_id, acik_hesap_limiti) VALUES (1, 2, 1, -5000.00);
+-- Hata Mesajı: ERROR:  new row for relation "cari_risk_limitleri" violates check constraint "chk_cari_risk_acik_hesap"
+-- Detay: DETAIL:  Failing row contains (4, 1, 2, 1, -5000.00, 0.00, -5000.00, t).
+-- Tetiklenen Kısıt: chk_cari_risk_acik_hesap (CHECK acik_hesap_limiti >= 0)
+
+-- Deneme 10 (Em-07): Alacaklı ve borçlu işletmeyi aynı girme
+-- INSERT INTO Cari_Risk_Limitleri (alacakli_isletme_id, borclu_isletme_id, para_birimi_id, acik_hesap_limiti) VALUES (1, 1, 1, 10000.00);
+-- Hata Mesajı: ERROR:  new row for relation "cari_risk_limitleri" violates check constraint "chk_cari_risk_farkli_taraf"
+-- Detay: DETAIL:  Failing row contains (5, 1, 1, 1, 10000.00, 0.00, 10000.00, t).
+-- Tetiklenen Kısıt: chk_cari_risk_farkli_taraf (CHECK alacakli_isletme_id <> borclu_isletme_id)
+
+-- Deneme 11 (Em-07): Aynı firma çifti için ikinci risk limiti ekleme
+-- INSERT INTO Cari_Risk_Limitleri (alacakli_isletme_id, borclu_isletme_id, para_birimi_id, acik_hesap_limiti) VALUES (1, 2, 1, 50000.00);
+-- Hata Mesajı: ERROR:  duplicate key value violates unique constraint "uq_cari_risk_taraflar"
+-- Detay: DETAIL:  Key (alacakli_isletme_id, borclu_isletme_id)=(1, 2) already exists.
+-- Tetiklenen Kısıt: uq_cari_risk_taraflar (UNIQUE (alacakli_isletme_id, borclu_isletme_id))
+
+-- Deneme 12 (Em-07): Mutabakatta geçersiz dönem ayı (13) girme
+-- INSERT INTO Cari_Mutabakatlar (alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay, tip, karsi_taraf_bakiyesi, durum) VALUES (1, 2, 2026, 13, 'CARI', 1000.00, 'BEKLIYOR');
+-- Hata Mesajı: ERROR:  new row for relation "cari_mutabakatlar" violates check constraint "chk_cari_mutabakat_ay"
+-- Detay: DETAIL:  Failing row contains (3, 1, 2, 2026, 13, CARI, 1000.00, null, BEKLIYOR).
+-- Tetiklenen Kısıt: chk_cari_mutabakat_ay (CHECK donem_ay BETWEEN 1 AND 12)
