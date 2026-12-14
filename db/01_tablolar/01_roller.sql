@@ -1,2 +1,0 @@
--- Görev Tanımı: 01_roller.sql tablosu
--- Sahibi: Zekeriya | Görev: Z-02

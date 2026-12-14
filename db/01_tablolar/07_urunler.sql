@@ -1,2 +1,0 @@
--- Görev Tanımı: 07_urunler.sql tablosu
--- Sahibi: Yoldaş | Görev: Yo-02

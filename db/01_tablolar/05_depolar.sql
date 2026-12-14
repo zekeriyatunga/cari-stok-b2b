@@ -1,2 +1,0 @@
--- Görev Tanımı: 05_depolar.sql tablosu
--- Sahibi: Buğra | Görev: B-01

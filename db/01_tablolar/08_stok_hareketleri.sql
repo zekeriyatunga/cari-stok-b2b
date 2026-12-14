@@ -1,2 +1,0 @@
--- Görev Tanımı: 08_stok_hareketleri.sql tablosu
--- Sahibi: Yoldaş | Görev: Yo-03

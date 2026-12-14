@@ -1,2 +1,0 @@
--- Görev Tanımı: 03_kullanicilar.sql tablosu
--- Sahibi: Zekeriya | Görev: Z-03

@@ -1,2 +1,0 @@
--- Görev Tanımı: 10_siparisler.sql tablosu
--- Sahibi: Buğra | Görev: B-02

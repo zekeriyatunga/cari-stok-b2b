@@ -1,2 +1,0 @@
--- Görev Tanımı: 12_faturalar.sql tablosu
--- Sahibi: Emin | Görev: E-03
