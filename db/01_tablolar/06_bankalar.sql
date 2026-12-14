@@ -5,6 +5,7 @@
 
 CREATE TABLE Bankalar (
     banka_id SMALLSERIAL PRIMARY KEY,
+    -- EFT kodu bankayı tek başına tanımlar, tekrar edemez
     eft_kodu VARCHAR(5) NOT NULL UNIQUE,
     ad VARCHAR(100) NOT NULL
 );

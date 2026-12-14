@@ -5,7 +5,9 @@
 
 CREATE TABLE Ilceler (
     ilce_id SERIAL PRIMARY KEY,
+    -- Her ilçe bir ile bağlıdır
     il_id INT NOT NULL REFERENCES Iller(il_id),
     ad VARCHAR(80) NOT NULL,
+    -- Aynı ilde aynı isimde iki ilçe olamaz; farklı illerde olabilir
     CONSTRAINT uq_ilceler_il_ad UNIQUE (il_id, ad)
 );

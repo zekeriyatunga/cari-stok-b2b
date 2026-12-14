@@ -49,3 +49,21 @@
 -- Hata Mesajı: ERROR: duplicate key value violates unique constraint "vergi_daireleri_daire_kodu_key"
 -- Detay: DETAIL:  Key (daire_kodu)=(034251) already exists.
 -- Tetiklenen Kısıt: vergi_daireleri_daire_kodu_key (UNIQUE kısıtı)
+
+-- Deneme 9 (Em-02): Aynı iso_kodu ile ikinci ülke ekleme
+-- INSERT INTO Ulkeler (iso_kodu, ad) VALUES ('TR', 'Mükerrer Türkiye');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "ulkeler_iso_kodu_key"
+-- Detay: DETAIL:  Key (iso_kodu)=(TR) already exists.
+-- Tetiklenen Kısıt: ulkeler_iso_kodu_key (UNIQUE kısıtı)
+
+-- Deneme 10 (Em-02): Aynı ülkede aynı il adını ikinci kez ekleme
+-- INSERT INTO Iller (ulke_id, plaka_kodu, ad) VALUES ((SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'TR'), '99', 'İstanbul');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_iller_ulke_ad"
+-- Detay: DETAIL:  Key (ulke_id, ad)=(1, İstanbul) already exists.
+-- Tetiklenen Kısıt: uq_iller_ulke_ad (UNIQUE (ulke_id, ad))
+
+-- Deneme 11 (Em-02): Aynı kod ile ikinci sektör ekleme
+-- INSERT INTO Sektorler (kod, ad) VALUES ((SELECT kod FROM Sektorler ORDER BY sektor_id LIMIT 1), 'Mükerrer Sektör');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "sektorler_kod_key"
+-- Detay: DETAIL:  Key (kod)=(MEDIKAL) already exists.
+-- Tetiklenen Kısıt: sektorler_kod_key (UNIQUE kısıtı)
