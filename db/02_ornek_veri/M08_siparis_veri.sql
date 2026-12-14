@@ -2,7 +2,7 @@
 -- Sahibi: Zekeriya
 -- Ön koşul: db/kur.sql, M01..M03 verileri, M06_depo_veri.sql, M07_teklif_veri.sql yüklenmiş ve
 --           Yoldaş'ın ürün tabloları (Birimler, Urun_Varyantlari) ile Depo_Lokasyonlari (Buğra) dolu olmalıdır.
--- Not: Kimlik (PK) sütunlarına değer verilmez. Alıcı = 1. işletme, satıcı = 2. işletme.
+-- Not: Kimlik (PK) sütunlarına değer verilmez. Alıcı = Marmara Sağlık, satıcı = Anadolu Tedarik. Siparişi alıcının kullanıcısı açar, onayı zekeriya.admin verir.
 --      Teslimat/fatura adresi alıcı işletmenin kendi adreslerinden seçilir (bileşik FK bunu zorunlu kılar).
 -- Not: genel_toplam KDV dahildir ve kalemlerle uyumludur. trg_belge_toplam kuruluysa kalemler eklenince aynı değeri hesaplar.
 
@@ -22,30 +22,30 @@ INSERT INTO Siparisler (siparis_no, alici_isletme_id, satici_isletme_id, teklif_
                         genel_toplam, olusturan_id) VALUES
 (
     'SIP-2027-0001',
-    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
-    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
     (SELECT teklif_id FROM Teklifler WHERE teklif_no = 'TKL-2027-0001' AND revizyon_no = 2),
     NULL, NULL,
-    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
-    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
+    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210') ORDER BY adres_id LIMIT 1),
+    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210') ORDER BY adres_id LIMIT 1),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAYLANDI'),
     (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
     1, 6840.00,
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'marmara.satinalma')
 ),
 (
     'SIP-2027-0002',
-    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
-    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
     NULL,
     (SELECT sozlesme_id FROM Cerceve_Sozlesmeler WHERE sozlesme_no = 'SZL-2027-0001'),
     NULL,
-    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
-    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
+    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210') ORDER BY adres_id LIMIT 1),
+    (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210') ORDER BY adres_id LIMIT 1),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'TASLAK'),
     (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
     1, 13800.00,
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'marmara.satinalma')
 );
 
 -- 1. siparişin teklifi artık siparişe dönüştü; aynı teklif ikinci kez siparişe çevrilemesin
@@ -78,19 +78,19 @@ INSERT INTO Siparis_Durum_Tarihcesi (siparis_id, eski_durum_id, yeni_durum_id, k
     (SELECT siparis_id FROM Siparisler WHERE siparis_no = 'SIP-2027-0001'),
     NULL,
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'TASLAK'),
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'marmara.satinalma')
 ),
 (
     (SELECT siparis_id FROM Siparisler WHERE siparis_no = 'SIP-2027-0001'),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'TASLAK'),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAY_BEKLIYOR'),
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'marmara.satinalma')
 ),
 (
     (SELECT siparis_id FROM Siparisler WHERE siparis_no = 'SIP-2027-0001'),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAY_BEKLIYOR'),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAYLANDI'),
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin')
 );
 
 -- 5. Siparis_Onay_Akislari (59) — 1. kademe onaylanmış, 2. kademe bekliyor
@@ -99,7 +99,7 @@ INSERT INTO Siparis_Onay_Akislari (siparis_id, kademe, onaylayacak_rol_id, onayl
     (SELECT siparis_id FROM Siparisler WHERE siparis_no = 'SIP-2027-0001'),
     1,
     (SELECT rol_id FROM Roller ORDER BY rol_id LIMIT 1),
-    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1),
+    (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'),
     'ONAY', now()
 ),
 (

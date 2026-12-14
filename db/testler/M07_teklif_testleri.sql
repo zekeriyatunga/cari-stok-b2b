@@ -34,9 +34,9 @@
 -- Tetiklenen Kısıt: uq_teklifler_no_revizyon (UNIQUE (teklif_no, revizyon_no))
 
 -- Deneme 6 (Zk-M7): RFQ'yu açan alıcıdan farklı bir alıcı ile RFQ'ya bağlı teklif ekleme (bileşik FK)
--- INSERT INTO Teklifler (rfq_id, alici_isletme_id, satici_isletme_id, para_birimi_id, teklif_no, gecerlilik_bitis, durum) VALUES ((SELECT rfq_id FROM Teklif_Talepleri WHERE rfq_no = 'RFQ-2027-0001'), (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1), (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1), (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1), 'TKL-HATA-2', '2027-02-01', 'TASLAK');
+-- INSERT INTO Teklifler (rfq_id, alici_isletme_id, satici_isletme_id, para_birimi_id, teklif_no, gecerlilik_bitis, durum) VALUES ((SELECT rfq_id FROM Teklif_Talepleri WHERE rfq_no = 'RFQ-2027-0001'), (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1), (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1), (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1), 'TKL-HATA-2', '2027-02-01', 'TASLAK');
 -- Hata Mesajı: ERROR: insert or update on table "teklifler" violates foreign key constraint "fk_teklifler_rfq_alici"
--- Detay: DETAIL:  Key (rfq_id, alici_isletme_id)=(1, 2) is not present in table "teklif_talepleri".
+-- Detay: DETAIL:  Key (rfq_id, alici_isletme_id)=(1, 1) is not present in table "teklif_talepleri".
 -- Tetiklenen Kısıt: fk_teklifler_rfq_alici (bileşik FOREIGN KEY (rfq_id, alici_isletme_id))
 
 -- Deneme 7 (Zk-M7): Teklif detayında iskonto oranını 100'ün üstünde girme
