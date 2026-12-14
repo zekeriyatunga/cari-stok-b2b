@@ -38,6 +38,7 @@ DB_PORT=5432
 DB_NAME=cari_stok
 DB_USER=postgres
 DB_PASSWORD=kendi_yerel_sifreniz
+SECRET_KEY=rastgele_uzun_bir_metin
 ```
 
 ### 1.4. Veritabanının Hazırlanması ve Tabloları Kurma
@@ -58,7 +59,14 @@ DB_PASSWORD=kendi_yerel_sifreniz
    - Baştan başlamak (şemayı sıfırlamak) için önce `db/sifirla.sql` dosyasını aynı şekilde çalıştırın.
    - `kur.sql` ilk hatada durur (`ON_ERROR_STOP`). Hata mesajının hangi dosyada çıktığına bakın.
 
-### 1.5. Sık Görülen Sorunlar
+### 1.5. Uygulamayı Çalıştırma
+`db/kur.sql` ile tablolar, ardından `db/02_ornek_veri` altındaki M01, M02 ve M03 verileri yüklendikten sonra:
+```bash
+python run.py
+```
+Tarayıcıda `http://127.0.0.1:5000` adresi giriş sayfasını açar. Deneme kullanıcıları `db/02_ornek_veri/M03_rbac_veri.sql` dosyasındadır.
+
+### 1.6. Sık Görülen Sorunlar
 - Türkçe Windows'ta bağlantı hatası `UnicodeDecodeError ... 0xfd` gibi görünebilir. Bu genelde şifre yanlış, veritabanı adı yanlış ya da PostgreSQL servisi kapalı demektir. Önce `.env` dosyasına bakın.
 - `extension "btree_gist" is not available` hatası PostgreSQL'in eksik kurulduğunu gösterir; kurulumu "contrib/ek paketler" dahil yenileyin.
 - Bir tablo dosyası `"relation ... does not exist"` derse, o tablonun bağlı olduğu üst tablo henüz repoya gelmemiştir: `git pull origin main` yapın.
