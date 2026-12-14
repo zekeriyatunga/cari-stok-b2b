@@ -1,0 +1,6 @@
+{% extends "temel.html" %}
+{% block icerik %}
+<h1>Hoş geldin, {{ session.ad_soyad }}</h1>
+<p>{{ isletme }}</p>
+<p>Roller: {{ session.roller | join(", ") or "tanımlı rol yok" }}</p>
+{% endblock %}

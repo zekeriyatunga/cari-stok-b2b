@@ -73,3 +73,15 @@
 -- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 100, '2027-03-01');
 -- Sonuç: 11.50
 
+-- Kontrol 8 (Tur4): Marmara -> Anadolu, eldiven S, 1 KOLI: sözleşme fiyatı adet başına, koli için temel birimde bulunup çarpanla çevriliyor (beklenen 11500.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 1, '2027-03-01');
+-- Sonuç: 11500.00
+
+-- Kontrol 9 (Tur4): Anadolu -> Marmara, eldiven S, 1 KOLI: özel fiyat 13,00/adet x 1000 (beklenen 13000.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 1, '2027-03-01');
+-- Sonuç: 13000.00
+
+-- Kontrol 10 (Tur4): Anadolu -> Ege, eldiven S, 1 KOLI = 1000 adet: 201 ve üstü kademesi 12,50/adet x 1000 (beklenen 12500.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '4567890123'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 1, '2027-03-01');
+-- Sonuç: 12500.00
+

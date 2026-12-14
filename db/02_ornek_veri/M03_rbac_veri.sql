@@ -31,13 +31,13 @@ FROM Roller r
 CROSS JOIN Yetkiler y
 WHERE r.kod IN ('SUPER_ADMIN', 'FIRMA_YONETICI');
 
--- 4. Kullanıcılar (18)
+-- 4. Kullanıcılar (18) — şifreler yalnızca geliştirme ortamı içindir, gerçek ortamda kullanılmaz
 INSERT INTO Kullanicilar (isletme_id, kullanici_adi, email, sifre_hash, ad, soyad, aktif_mi) VALUES
 (
     (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
     'zekeriya.admin',
     'zekeriya@anadolutedarik.com',
-    '$2b$12$exampleBcryptHashPlaceholderForDevTestOnly00000000000',
+    crypt('Admin.Dev.2027', gen_salt('bf', 12)),
     'Zekeriya',
     'Tunga',
     TRUE
@@ -46,7 +46,7 @@ INSERT INTO Kullanicilar (isletme_id, kullanici_adi, email, sifre_hash, ad, soya
     (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'),
     'marmara.satinalma',
     'satinalma@marmarasaglik.com',
-    '$2b$12$exampleBcryptHashPlaceholderForDevTestOnly11111111111',
+    crypt('Satinalma.Dev.2027', gen_salt('bf', 12)),
     'Mehmet',
     'Aydın',
     TRUE

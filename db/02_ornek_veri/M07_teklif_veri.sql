@@ -4,7 +4,7 @@
 --           Yoldaş'ın ürün tabloları (Birimler, Urunler, Urun_Varyantlari) dolu olmalıdır.
 -- Not: Kimlik (PK) sütunlarına değer verilmez. Başka tablolara bağlanan değerler alt sorguyla alınır,
 --      böylece sabit ID'lere bağımlı kalmaz. Alıcı = 1. işletme, satıcı = 2. işletme.
--- Not: genel_toplam burada elle girilmiştir; ileride tetikleyici (trg_teklif_toplam) otomatik hesaplayacak.
+-- Not: genel_toplam KDV dahildir ve kalemlerle uyumludur. trg_belge_toplam kuruluysa kalemler eklenince aynı değeri hesaplar.
 
 -- 1. Teklif_Talepleri (48) — 2 talep: biri davetli, biri doğrudan
 INSERT INTO Teklif_Talepleri (alici_isletme_id, olusturan_id, rfq_no, baslik, usul, son_teklif_tarihi, durum) VALUES
@@ -62,7 +62,7 @@ INSERT INTO Teklifler (rfq_id, alici_isletme_id, satici_isletme_id, para_birimi_
     (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
     (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
     (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
-    'TKL-2027-0001', 2, 1, '2027-02-10', 45, 7000.00, 'KABUL'
+    'TKL-2027-0001', 2, 1, '2027-02-10', 45, 7800.00, 'KABUL'
 ),
 (
     NULL,
@@ -72,7 +72,7 @@ INSERT INTO Teklifler (rfq_id, alici_isletme_id, satici_isletme_id, para_birimi_
     'TKL-2027-0002', 1, 1, '2027-03-01', 0, 0.00, 'TASLAK'
 );
 
--- 5. Teklif_Detaylari (52) — 2. revizyona 2 kalem
+-- 5. Teklif_Detaylari (52) — 2. revizyona 2 kalem, 1. revizyona 1 kalem
 INSERT INTO Teklif_Detaylari (teklif_id, rfq_kalem_id, varyant_id, birim_id, miktar, birim_fiyat,
                               iskonto_orani, kdv_orani, teslim_suresi_gun) VALUES
 (
@@ -88,6 +88,13 @@ INSERT INTO Teklif_Detaylari (teklif_id, rfq_kalem_id, varyant_id, birim_id, mik
     (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1),
     (SELECT birim_id FROM Birimler ORDER BY birim_id LIMIT 1),
     100.000, 8.00, 0, 20.00, NULL
+),
+(
+    (SELECT teklif_id FROM Teklifler WHERE teklif_no = 'TKL-2027-0001' AND revizyon_no = 1),
+    (SELECT rfq_kalem_id FROM Teklif_Talep_Kalemleri ORDER BY rfq_kalem_id LIMIT 1),
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1),
+    (SELECT birim_id FROM Birimler ORDER BY birim_id LIMIT 1),
+    500.000, 12.50, 0, 20.00, 10
 );
 
 -- 6. Cerceve_Sozlesmeler (53) — 1 aktif yıllık, 1 taslak bayilik

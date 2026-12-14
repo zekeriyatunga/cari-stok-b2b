@@ -1,0 +1,35 @@
+-- Modül M11 Kısıt Doğrulama Denemeleri (Hatalı INSERT Senaryoları)
+-- Sahibi: Yoldas
+-- Ön koşul: db/kur.sql, M01-M03 verileri, M06_depo_veri.sql ve M11_depo_islem_veri.sql yüklenmiş olmalıdır.
+-- Not: Her hatalı INSERT tek tek çalıştırılmış, alınan PostgreSQL hata mesajı ve ilgili kısıt altına yorum olarak eklenmiştir.
+
+-- Deneme 1 (Yo-12): Kaynak ve hedef deposu aynı olan transfer ekleme
+-- INSERT INTO Depo_Transferleri (transfer_no, kaynak_depo_id, hedef_depo_id, talep_eden_id, durum) VALUES ('TRF-HATA-1', (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 'TALEP');
+-- Hata Mesajı: ERROR: new row for relation "depo_transferleri" violates check constraint "chk_depo_transferleri_kaynak_hedef"
+-- Detay: Failing row contains (3, TRF-HATA-1, 1, 1, 1, null, TALEP, 2026-12-14 21:49:02.436327+03).
+-- Tetiklenen Kısıt: chk_depo_transferleri_kaynak_hedef (CHECK kaynak_depo_id <> hedef_depo_id kısıtı)
+
+-- Deneme 2 (Yo-12): Listede olmayan durum (BEKLIYOR) ile transfer ekleme
+-- INSERT INTO Depo_Transferleri (transfer_no, kaynak_depo_id, hedef_depo_id, talep_eden_id, durum) VALUES ('TRF-HATA-2', (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT depo_id FROM Depolar WHERE kod = 'DEP-SOG-01'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 'BEKLIYOR');
+-- Hata Mesajı: ERROR: new row for relation "depo_transferleri" violates check constraint "chk_depo_transferleri_durum"
+-- Detay: Failing row contains (4, TRF-HATA-2, 1, 2, 1, null, BEKLIYOR, 2026-12-14 21:49:02.438508+03).
+-- Tetiklenen Kısıt: chk_depo_transferleri_durum (CHECK durum IN ('TALEP','ONAY','YOLDA','TAMAM','IPTAL') kısıtı)
+
+-- Deneme 3 (Yo-12): Aynı transfer_no (TRF-2027-0001) ile ikinci transfer ekleme
+-- INSERT INTO Depo_Transferleri (transfer_no, kaynak_depo_id, hedef_depo_id, talep_eden_id, durum) VALUES ('TRF-2027-0001', (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT depo_id FROM Depolar WHERE kod = 'DEP-SOG-01'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 'TALEP');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "depo_transferleri_transfer_no_key"
+-- Detay: Key (transfer_no)=(TRF-2027-0001) already exists.
+-- Tetiklenen Kısıt: depo_transferleri_transfer_no_key (UNIQUE kısıtı)
+
+-- Deneme 4 (Yo-12): Listede olmayan sayim_tipi (YILLIK) ile sayım ekleme
+-- INSERT INTO Stok_Sayimlari (sayim_no, depo_id, sayim_tipi, sorumlu_id, baslangic, durum) VALUES ('SAY-HATA-1', (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), 'YILLIK', (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), '2027-02-01 08:00:00+03', 'ACIK');
+-- Hata Mesajı: ERROR: new row for relation "stok_sayimlari" violates check constraint "chk_stok_sayimlari_tip"
+-- Detay: Failing row contains (3, SAY-HATA-1, 1, YILLIK, 1, 2027-02-01 08:00:00+03, ACIK).
+-- Tetiklenen Kısıt: chk_stok_sayimlari_tip (CHECK sayim_tipi IN ('ACILIS','GENEL','ROTASYON','SPOT') kısıtı)
+
+-- Deneme 5 (Yo-12): Var olmayan depo_id ile sayım ekleme
+-- INSERT INTO Stok_Sayimlari (sayim_no, depo_id, sayim_tipi, sorumlu_id, baslangic, durum) VALUES ('SAY-HATA-2', 999, 'SPOT', (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), '2027-02-01 08:00:00+03', 'ACIK');
+-- Hata Mesajı: ERROR: insert or update on table "stok_sayimlari" violates foreign key constraint "stok_sayimlari_depo_id_fkey"
+-- Detay: Key (depo_id)=(999) is not present in table "depolar".
+-- Tetiklenen Kısıt: stok_sayimlari_depo_id_fkey (FOREIGN KEY kısıtı)
+

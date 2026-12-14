@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block baslik %}Cari-Stok B2B{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+    <header>
+        <strong>Cari-Stok B2B</strong>
+        {% if session.kullanici_id %}
+        <form method="post" action="{{ url_for('giris.cikis') }}">
+            <span>{{ session.ad_soyad }}</span>
+            <button type="submit">Çıkış</button>
+        </form>
+        {% endif %}
+    </header>
+    <main>
+        {% for mesaj in get_flashed_messages() %}
+        <p class="uyari" role="alert">{{ mesaj }}</p>
+        {% endfor %}
+        {% block icerik %}{% endblock %}
+    </main>
+</body>
+</html>
