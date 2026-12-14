@@ -39,3 +39,27 @@
 -- Detay: Key (mensei_ulke_id)=(999) is not present in table "ulkeler".
 -- Tetiklenen Kısıt: markalar_mensei_ulke_id_fkey (FOREIGN KEY kısıtı)
 
+-- Deneme 7 (Yo-04): Negatif liste fiyatlı varyant ekleme
+-- INSERT INTO Urun_Varyantlari (urun_id, para_birimi_id, sku, varyant_adi, liste_fiyati) VALUES ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-HATA', 'Negatif Fiyatlı Varyant', -5.00);
+-- Hata Mesajı: ERROR: new row for relation "urun_varyantlari" violates check constraint "chk_urun_varyantlari_fiyat"
+-- Detay: Failing row contains (5, 1, null, 1, ELD-NTR-001-HATA, null, Negatif Fiyatlı Varyant, -5.00, t).
+-- Tetiklenen Kısıt: chk_urun_varyantlari_fiyat (CHECK liste_fiyati >= 0 kısıtı)
+
+-- Deneme 8 (Yo-04): Aynı sku değerini (ELD-NTR-001-S) ikinci kez ekleme
+-- INSERT INTO Urun_Varyantlari (urun_id, para_birimi_id, sku, varyant_adi, liste_fiyati) VALUES ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-S', 'Aynı SKU Denemesi', 14.50);
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "urun_varyantlari_sku_key"
+-- Detay: Key (sku)=(ELD-NTR-001-S) already exists.
+-- Tetiklenen Kısıt: urun_varyantlari_sku_key (UNIQUE kısıtı)
+
+-- Deneme 9 (Yo-04): Listede olmayan urun_tipi (HIZMET) ile ürün ekleme
+-- INSERT INTO Urunler (tanimlayan_isletme_id, kategori_id, temel_birim_id, kdv_vergi_id, urun_kodu, ad, urun_tipi) VALUES ((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT kategori_id FROM Kategoriler WHERE kod = 'MED-SARF'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), (SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV10'), 'HATA-001', 'Geçersiz Tipli Ürün', 'HIZMET');
+-- Hata Mesajı: ERROR: new row for relation "urunler" violates check constraint "chk_urunler_tip"
+-- Detay: Failing row contains (4, 1, 3, null, 1, 2, HATA-001, Geçersiz Tipli Ürün, null, HIZMET, t).
+-- Tetiklenen Kısıt: chk_urunler_tip (CHECK urun_tipi IN ('TICARI','HAMMADDE','YARI_MAMUL','MAMUL','SET') kısıtı)
+
+-- Deneme 10 (Yo-04): Aynı ürüne aynı varyant_adi (S Beden) ile ikinci varyant ekleme
+-- INSERT INTO Urun_Varyantlari (urun_id, para_birimi_id, sku, varyant_adi, liste_fiyati) VALUES ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-S2', 'S Beden', 14.50);
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_urun_varyantlari_urun_ad"
+-- Detay: Key (urun_id, varyant_adi)=(1, S Beden) already exists.
+-- Tetiklenen Kısıt: uq_urun_varyantlari_urun_ad (UNIQUE(urun_id, varyant_adi) tablo kısıtı)
+

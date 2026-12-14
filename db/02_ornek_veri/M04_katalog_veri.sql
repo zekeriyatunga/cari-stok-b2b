@@ -1,6 +1,6 @@
 -- Modül M4 Örnek Verileri: Ürün Kataloğu
 -- Sahibi: Yoldas
--- Ön koşul: db/kur.sql ve M01_referans_veri.sql yüklenmiş olmalıdır.
+-- Ön koşul: db/kur.sql, M01_referans_veri.sql ve M02_isletme_veri.sql yüklenmiş olmalıdır.
 -- Not: Kimlik (PK) sütunlarına değer verilmez, otomatik artar. INSERT sırası FK bağımlılık sırasındadır.
 
 -- 1. Birimler (22) — 5 birim (kesirli olanlar kg ve litre)
@@ -38,3 +38,42 @@ INSERT INTO Markalar (kod, ad, mensei_ulke_id) VALUES
     ('BEYBI', 'Beybi', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'TR')),
     ('HARTMANN', 'Hartmann', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'DE')),
     ('3M', '3M', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'US'));
+
+-- 6. Urunler (25) — 3 ürün, hepsini Anadolu Tedarik tanımlıyor (termometrede marka boş bırakıldı)
+INSERT INTO Urunler (tanimlayan_isletme_id, kategori_id, marka_id, temel_birim_id, kdv_vergi_id, urun_kodu, ad, gtip_kodu, urun_tipi) VALUES
+(
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
+    (SELECT kategori_id FROM Kategoriler WHERE kod = 'MED-SARF'),
+    (SELECT marka_id FROM Markalar WHERE kod = 'BEYBI'),
+    (SELECT birim_id FROM Birimler WHERE kod = 'ADET'),
+    (SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV10'),
+    'ELD-NTR-001', 'Nitril Muayene Eldiveni (Pudrasız)', '401512', 'TICARI'
+),
+(
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
+    (SELECT kategori_id FROM Kategoriler WHERE kod = 'MED-SARF'),
+    (SELECT marka_id FROM Markalar WHERE kod = '3M'),
+    (SELECT birim_id FROM Birimler WHERE kod = 'ADET'),
+    (SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV10'),
+    'MSK-CER-3K', 'Cerrahi Maske 3 Katlı Lastikli', '630790', 'TICARI'
+),
+(
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
+    (SELECT kategori_id FROM Kategoriler WHERE kod = 'MED-CIHAZ'),
+    NULL,
+    (SELECT birim_id FROM Birimler WHERE kod = 'ADET'),
+    (SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'),
+    'TRM-DIJ-01', 'Dijital Ateş Ölçer', '902519', 'TICARI'
+);
+
+-- 7. Urun_Birim_Donusumleri (26) — 2 koli dönüşümü (1 koli eldiven = 1000 adet, 1 koli maske = 2000 adet)
+INSERT INTO Urun_Birim_Donusumleri (urun_id, birim_id, carpan, barkod, agirlik_kg, hacim_desi) VALUES
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 1000, '8691234500011', 6.500, 60.000),
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'MSK-CER-3K'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 2000, '8691234500028', 4.200, 48.000);
+
+-- 8. Urun_Varyantlari (28) — eldivende 2 beden, diğerlerinde 1 varyant (fiyatlar TRY, temel birim başına)
+INSERT INTO Urun_Varyantlari (urun_id, muadil_grup_id, para_birimi_id, sku, gtin, varyant_adi, liste_fiyati) VALUES
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT grup_id FROM Muadil_Gruplari WHERE kod = 'MUADIL-NTR-ELD'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-S', '08691234500110', 'S Beden', 14.50),
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT grup_id FROM Muadil_Gruplari WHERE kod = 'MUADIL-NTR-ELD'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-M', '08691234500127', 'M Beden', 14.50),
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'MSK-CER-3K'), NULL, (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'MSK-CER-3K-MAVI', NULL, 'Mavi', 3.25),
+    ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'TRM-DIJ-01'), NULL, (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'TRM-DIJ-01-STD', '08691234500134', 'Standart', 185.00);
