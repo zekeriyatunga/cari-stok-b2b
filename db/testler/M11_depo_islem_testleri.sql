@@ -1,6 +1,6 @@
 -- Modül M11 Kısıt Doğrulama Denemeleri (Hatalı INSERT Senaryoları)
 -- Sahibi: Yoldas
--- Ön koşul: db/kur.sql, M01-M03 verileri, M06_depo_veri.sql ve M11_depo_islem_veri.sql yüklenmiş olmalıdır.
+-- Ön koşul: db/kur.sql, M01-M04 verileri, M06_depo_veri.sql ve M11_depo_islem_veri.sql yüklenmiş olmalıdır.
 -- Not: Her hatalı INSERT tek tek çalıştırılmış, alınan PostgreSQL hata mesajı ve ilgili kısıt altına yorum olarak eklenmiştir.
 
 -- Deneme 1 (Yo-12): Kaynak ve hedef deposu aynı olan transfer ekleme
@@ -32,4 +32,38 @@
 -- Hata Mesajı: ERROR: insert or update on table "stok_sayimlari" violates foreign key constraint "stok_sayimlari_depo_id_fkey"
 -- Detay: Key (depo_id)=(999) is not present in table "depolar".
 -- Tetiklenen Kısıt: stok_sayimlari_depo_id_fkey (FOREIGN KEY kısıtı)
+
+-- Deneme 6 (Yo-13): Teslim alınan miktarı gönderilenden büyük transfer kalemi ekleme
+-- INSERT INTO Transfer_Detaylari (transfer_id, varyant_id, kaynak_lokasyon_id, gonderilen_miktar, teslim_alinan_miktar) VALUES ((SELECT transfer_id FROM Depo_Transferleri WHERE transfer_no = 'TRF-2027-0001'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'MSK-CER-3K-MAVI'), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-GENEL'), 10, 11);
+-- Hata Mesajı: ERROR: new row for relation "transfer_detaylari" violates check constraint "chk_transfer_detaylari_teslim"
+-- Detay: Failing row contains (3, 1, 3, null, 1, null, 10.000, 11.000).
+-- Tetiklenen Kısıt: chk_transfer_detaylari_teslim (CHECK teslim_alinan_miktar >= 0 AND teslim_alinan_miktar <= gonderilen_miktar kısıtı)
+
+-- Deneme 7 (Yo-13): Transfer kaleminde eldiven S varyantına başka ürünün lotunu (LOT-2026-002) bağlama
+-- INSERT INTO Transfer_Detaylari (transfer_id, varyant_id, lot_id, kaynak_lokasyon_id, gonderilen_miktar) VALUES ((SELECT transfer_id FROM Depo_Transferleri WHERE transfer_no = 'TRF-2027-0001'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT lot_id FROM Parti_Lotlar WHERE lot_no = 'LOT-2026-002'), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010101'), 10);
+-- Hata Mesajı: ERROR: insert or update on table "transfer_detaylari" violates foreign key constraint "fk_transfer_detaylari_lot_varyant"
+-- Detay: Key (lot_id, varyant_id)=(2, 1) is not present in table "parti_lotlar".
+-- Tetiklenen Kısıt: fk_transfer_detaylari_lot_varyant (bileşik FOREIGN KEY (lot_id, varyant_id) → Parti_Lotlar(lot_id, varyant_id))
+
+-- Deneme 8 (Yo-13): Aynı sayımda aynı lokasyon ve varyant için lotsuz ikinci satır (NULL lot da tekrar sayılır)
+-- INSERT INTO Stok_Sayim_Detaylari (sayim_id, lokasyon_id, varyant_id, lot_id, sistem_miktari, sayilan_miktar) VALUES ((SELECT sayim_id FROM Stok_Sayimlari WHERE sayim_no = 'SAY-2027-0001'), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010201'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'TRM-DIJ-01-STD'), NULL, 0, 41);
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_stok_sayim_detaylari_satir"
+-- Detay: Key (sayim_id, lokasyon_id, varyant_id, lot_id)=(1, 3, 4, null) already exists.
+-- Tetiklenen Kısıt: uq_stok_sayim_detaylari_satir (UNIQUE NULLS NOT DISTINCT (sayim_id, lokasyon_id, varyant_id, lot_id))
+
+-- Deneme 9 (Yo-13): Negatif sayılan miktar
+-- INSERT INTO Stok_Sayim_Detaylari (sayim_id, lokasyon_id, varyant_id, sistem_miktari, sayilan_miktar) VALUES ((SELECT sayim_id FROM Stok_Sayimlari WHERE sayim_no = 'SAY-2027-0002'), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-SOG-GENEL'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'MSK-CER-3K-MAVI'), 0, -3);
+-- Hata Mesajı: ERROR: new row for relation "stok_sayim_detaylari" violates check constraint "chk_stok_sayim_detaylari_sayilan"
+-- Detay: Failing row contains (5, 2, 4, 3, null, 0.000, -3.000, -3.000).
+-- Tetiklenen Kısıt: chk_stok_sayim_detaylari_sayilan (CHECK sayilan_miktar >= 0 kısıtı)
+
+-- Deneme 10 (Yo-13): Hesaplanan fark sütununa elle değer yazma
+-- INSERT INTO Stok_Sayim_Detaylari (sayim_id, lokasyon_id, varyant_id, sistem_miktari, sayilan_miktar, fark) VALUES ((SELECT sayim_id FROM Stok_Sayimlari WHERE sayim_no = 'SAY-2027-0002'), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-SOG-GENEL'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'MSK-CER-3K-MAVI'), 10, 12, 99);
+-- Hata Mesajı: ERROR: cannot insert a non-DEFAULT value into column "fark"
+-- Detay: Column "fark" is a generated column.
+-- Tetiklenen Kısıt: fark GENERATED ALWAYS AS ... STORED (hesaplanan sütuna değer verilemez)
+
+-- Kontrol 1 (Yo-13): Spot sayımda fark veritabanı tarafından hesaplanıyor (795 - 800)
+-- SELECT sistem_miktari, sayilan_miktar, fark FROM Stok_Sayim_Detaylari WHERE sayim_id = (SELECT sayim_id FROM Stok_Sayimlari WHERE sayim_no = 'SAY-2027-0002');
+-- Sonuç: (800.000, 795.000, -5.000)
 
