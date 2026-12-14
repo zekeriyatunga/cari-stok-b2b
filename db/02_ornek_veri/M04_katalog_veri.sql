@@ -22,3 +22,19 @@ INSERT INTO Vergi_Tanimlari (vergi_tipi, kod, ad) VALUES
 INSERT INTO Muadil_Gruplari (kod, iliski_tipi, aciklama) VALUES
     ('MUADIL-NTR-ELD', 'BIREBIR', 'Farklı markaların pudrasız nitril muayene eldivenleri birbirinin yerine kullanılabilir'),
     ('OEM-FILTRE-HAVA', 'OEM', 'Hava filtresi OEM parça ve yan sanayi muadilleri');
+
+-- 4. Kategoriler (20) — 2 kök kategori, sonra 3 alt kategori (alt kategoriler kökleri alt sorguyla bulur)
+INSERT INTO Kategoriler (ust_kategori_id, sektor_id, kod, ad, lot_zorunlu_mu, seri_zorunlu_mu, skt_zorunlu_mu) VALUES
+    (NULL, (SELECT sektor_id FROM Sektorler WHERE kod = 'MEDIKAL'), 'MEDIKAL', 'Medikal Ürünler', FALSE, FALSE, FALSE),
+    (NULL, (SELECT sektor_id FROM Sektorler WHERE kod = 'GIDA'), 'GIDA', 'Gıda Ürünleri', FALSE, FALSE, FALSE);
+
+INSERT INTO Kategoriler (ust_kategori_id, sektor_id, kod, ad, lot_zorunlu_mu, seri_zorunlu_mu, skt_zorunlu_mu) VALUES
+    ((SELECT kategori_id FROM Kategoriler WHERE kod = 'MEDIKAL'), (SELECT sektor_id FROM Sektorler WHERE kod = 'MEDIKAL'), 'MED-SARF', 'Tek Kullanımlık Sarf Malzemeleri', TRUE, FALSE, TRUE),
+    ((SELECT kategori_id FROM Kategoriler WHERE kod = 'MEDIKAL'), (SELECT sektor_id FROM Sektorler WHERE kod = 'MEDIKAL'), 'MED-CIHAZ', 'Medikal Cihazlar', FALSE, TRUE, FALSE),
+    ((SELECT kategori_id FROM Kategoriler WHERE kod = 'GIDA'), (SELECT sektor_id FROM Sektorler WHERE kod = 'GIDA'), 'GIDA-ICECEK', 'İçecekler', TRUE, FALSE, TRUE);
+
+-- 5. Markalar (21) — 3 marka
+INSERT INTO Markalar (kod, ad, mensei_ulke_id) VALUES
+    ('BEYBI', 'Beybi', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'TR')),
+    ('HARTMANN', 'Hartmann', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'DE')),
+    ('3M', '3M', (SELECT ulke_id FROM Ulkeler WHERE iso_kodu = 'US'));

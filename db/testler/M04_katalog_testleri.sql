@@ -21,3 +21,21 @@
 -- Detay: Key (kod)=(ADET) already exists.
 -- Tetiklenen Kısıt: birimler_kod_key (UNIQUE kısıtı)
 
+-- Deneme 4 (Yo-02): Kendi kendisinin üst kategorisi olan kategori ekleme (kimlik elle verildi)
+-- INSERT INTO Kategoriler (kategori_id, ust_kategori_id, kod, ad) VALUES (999, 999, 'DONGU-1', 'Kendi Kendisinin Üstü');
+-- Hata Mesajı: ERROR: new row for relation "kategoriler" violates check constraint "chk_kategoriler_kendi_ustu"
+-- Detay: Failing row contains (999, 999, null, DONGU-1, Kendi Kendisinin Üstü, f, f, f).
+-- Tetiklenen Kısıt: chk_kategoriler_kendi_ustu (CHECK ust_kategori_id <> kategori_id kısıtı)
+
+-- Deneme 5 (Yo-02): Aynı kod değeriyle (MEDIKAL) ikinci bir kategori ekleme
+-- INSERT INTO Kategoriler (ust_kategori_id, sektor_id, kod, ad) VALUES (NULL, NULL, 'MEDIKAL', 'Aynı Kodlu İkinci Kategori');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "kategoriler_kod_key"
+-- Detay: Key (kod)=(MEDIKAL) already exists.
+-- Tetiklenen Kısıt: kategoriler_kod_key (UNIQUE kısıtı)
+
+-- Deneme 6 (Yo-02): Markalar için var olmayan mensei_ulke_id ile kayıt ekleme
+-- INSERT INTO Markalar (kod, ad, mensei_ulke_id) VALUES ('HATA-MARKA', 'Olmayan Ülkeli Marka', 999);
+-- Hata Mesajı: ERROR: insert or update on table "markalar" violates foreign key constraint "markalar_mensei_ulke_id_fkey"
+-- Detay: Key (mensei_ulke_id)=(999) is not present in table "ulkeler".
+-- Tetiklenen Kısıt: markalar_mensei_ulke_id_fkey (FOREIGN KEY kısıtı)
+
