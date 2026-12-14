@@ -80,3 +80,27 @@
 -- Hata Mesajı: ERROR: new row for relation "parti_lotlar" violates check constraint "chk_parti_lotlar_kalite"
 -- Detay: Failing row contains (6, 1, null, LOT-HATA-KALITE, null, null, BEKLEMEDE).
 -- Tetiklenen Kısıt: chk_parti_lotlar_kalite (CHECK kalite_durumu IN ('KARANTINA', 'ONAYLI', 'RED') kısıtı)
+
+-- Deneme 14 (Bu-06): Seri_Numaralari için STOKTA olup lokasyonu boş kayıt ekleme
+-- INSERT INTO Seri_Numaralari (varyant_id, seri_no, mevcut_lokasyon_id, durum) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'SERI-HATA-1', NULL, 'STOKTA');
+-- Hata Mesajı: ERROR: new row for relation "seri_numaralari" violates check constraint "chk_seri_numaralari_stok_lokasyon"
+-- Detay: Failing row contains (4, 1, null, SERI-HATA-1, null, null, STOKTA, null).
+-- Tetiklenen Kısıt: chk_seri_numaralari_stok_lokasyon (CHECK (durum = 'STOKTA') = (mevcut_lokasyon_id IS NOT NULL) kısıtı)
+
+-- Deneme 15 (Bu-06): Seri_Numaralari için SATILDI olup lokasyonu dolu kayıt ekleme
+-- INSERT INTO Seri_Numaralari (varyant_id, seri_no, mevcut_lokasyon_id, durum) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'SERI-HATA-2', (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010101'), 'SATILDI');
+-- Hata Mesajı: ERROR: new row for relation "seri_numaralari" violates check constraint "chk_seri_numaralari_stok_lokasyon"
+-- Detay: Failing row contains (5, 1, null, SERI-HATA-2, null, 2, SATILDI, null).
+-- Tetiklenen Kısıt: chk_seri_numaralari_stok_lokasyon (CHECK (durum = 'STOKTA') = (mevcut_lokasyon_id IS NOT NULL) kısıtı)
+
+-- Deneme 16 (Bu-06): Seri_Numaralari için başka ürünün lotuna bağlanan kayıt ekleme
+-- INSERT INTO Seri_Numaralari (varyant_id, lot_id, seri_no, mevcut_lokasyon_id, durum) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), (SELECT lot_id FROM Parti_Lotlar WHERE lot_no = 'LOT-2026-002'), 'SERI-HATA-3', (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010101'), 'STOKTA');
+-- Hata Mesajı: ERROR: insert or update on table "seri_numaralari" violates foreign key constraint "fk_seri_numaralari_lot_varyant"
+-- Detay: Key (lot_id, varyant_id)=(2, 1) is not present in table "parti_lotlar".
+-- Tetiklenen Kısıt: fk_seri_numaralari_lot_varyant (FOREIGN KEY (lot_id, varyant_id) bileşik FK kısıtı)
+
+-- Deneme 17 (Bu-06): Seri_Numaralari için aynı uts_no değerini ikinci kez ekleme
+-- INSERT INTO Seri_Numaralari (varyant_id, seri_no, uts_no, mevcut_lokasyon_id, durum) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'SERI-HATA-4', 'UTS-8691234500001', (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010101'), 'STOKTA');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "seri_numaralari_uts_no_key"
+-- Detay: Key (uts_no)=(UTS-8691234500001) already exists.
+-- Tetiklenen Kısıt: seri_numaralari_uts_no_key (UNIQUE kısıtı)
