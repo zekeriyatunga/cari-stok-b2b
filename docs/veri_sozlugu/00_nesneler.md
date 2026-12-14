@@ -33,9 +33,11 @@ Bu dosya veri sözlüğünün 4. ve 5. bölümlerinin kopyasıdır. Her nesnenin
 
 ## Fonksiyonlar, prosedürler, görünümler
 
+- **fn_kimlik_dogrula(kullanici_adi, sifre)** (Fonksiyon) — `SECURITY DEFINER` ile `Kullanicilar.sifre_hash` üzerinden giriş doğrulaması yapar; aktif kullanıcının kimlik, işletme (`app.isletme_id`) ve rol bilgilerini döndürür, `son_giris` alanını günceller. *(Sahibi: Zekeriya)*
 - **fn_birim_cevir(urun, birim, miktar)** (Fonksiyon) — Miktarı ürünün temel birimine çevirir. *(Sahibi: Yoldas)*
 - **fn_gecerli_vergi_orani(vergi, tarih)** (Fonksiyon) — Tarihte yürürlükteki oranı döndürür. *(Sahibi: Yoldas)*
 - **fn_efektif_birim_fiyat(satici, alici, varyant, birim, miktar, tarih)** (Fonksiyon) — Öncelik: 1) aktif çerçeve sözleşme fiyatı, 2) müşteri özel fiyatı, 3) alıcıya atanmış fiyat listesinin miktar kademesi (öncelik sırasıyla), 4) liste fiyatı. *(Sahibi: Yoldas)*
+- **sp_stok_hareketi_yaz(...)** (Prosedür) — Stok giriş/çıkış ekranı için `SECURITY DEFINER` yetkisiyle ilgili kaynak belge satırını (sayım/irsaliye) ve `Stok_Hareketleri` kaydını tek transaction'da yazar; doğrudan tablo yazma yetkisi olmadan stok defterini günceller. *(Sahibi: Zekeriya)*
 - **sp_uretim_emri_tamamla(emir, miktar, lot_no)** (Prosedür) — Bileşenleri fire oranıyla URETIM_SARF, mamulü yeni lotla URETIM_GIRIS olarak tek transaction'da yazar. *(Sahibi: Yoldas)*
 - **sp_tekliften_siparis_olustur(teklif)** (Prosedür) — KABUL edilen teklifi sipariş ve kalemlerine çevirir, teklifi SIPARIS yapar. *(Sahibi: Zekeriya)*
 - **sp_irsaliyelerden_fatura_kes(irsaliye[])** (Prosedür) — Aynı taraflara ait irsaliyelerin faturalanmamış kalemlerinden TASLAK fatura üretir; cariye yazmaz. *(Sahibi: Emin)*

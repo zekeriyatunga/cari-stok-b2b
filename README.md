@@ -1,20 +1,37 @@
-# Cari-Stok B2B Projesi
+# Cari-Stok B2B Projesi (v5 — 14 Modül, 96 Tablo)
 
 ## 1. Geliştirme Ortamı Kurulumu (K-00)
 
-### 1.1. Sanal Ortam (Virtual Environment)
+### 1.1. Gereksinimler
+- **PostgreSQL 15 veya üstü** (şema `UNIQUE NULLS NOT DISTINCT` ve `btree_gist` kullanır). Sürümü `python -m app.db_test` komutu yazdırır; 15'ten küçükse PostgreSQL'i yükseltin.
+- **Python 3**, **Git**, **pgAdmin**.
+
+### 1.2. Sanal Ortam (Virtual Environment)
+
+#### Windows için:
 ```bash
 python -m venv venv
 # Windows PowerShell için:
 .\venv\Scripts\Activate.ps1
+# Komut İstemi (CMD) için (PowerShell izin hatası verirse):
+venv\Scripts\activate
 # Git Bash için:
 source venv/Scripts/activate
 
 pip install -r requirements.txt
 ```
 
-### 1.2. Çevre Değişkenleri (.env)
-Kök dizindeki `.env.example` dosyasını kopyalayıp `.env` adında yeni bir dosya oluşturun ve yerel PostgreSQL şifrenizi girin:
+#### Mac için kurulum (Yoldaş):
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip3 install -r requirements.txt
+cp .env.example .env
+```
+> **Not (Mac / Postgres.app):** Postgres.app kullanıyorsan `.env` içinde `DB_USER` Mac kullanıcı adındır, `DB_PASSWORD` boş kalır.
+
+### 1.3. Çevre Değişkenleri (`.env`)
+Kök dizindeki `.env.example` dosyasını kopyalayıp `.env` adında yeni bir dosya oluşturun ve yerel PostgreSQL bilgilerinizi girin:
 ```env
 DB_HOST=localhost
 DB_PORT=5432
@@ -23,24 +40,46 @@ DB_USER=postgres
 DB_PASSWORD=kendi_yerel_sifreniz
 ```
 
-### 1.3. Veritabanının Hazırlanması
-1. pgAdmin veya psql ile yerel makinenizde `cari_stok` adında boş bir veritabanı açın:
+### 1.4. Veritabanının Hazırlanması ve Tabloları Kurma
+1. pgAdmin veya `psql` ile yerel makinenizde **UTF8** kodlamasıyla `cari_stok` adında boş bir veritabanı açın (pgAdmin'de *Definition* sekmesi → *Encoding: UTF8*):
    ```sql
-   CREATE DATABASE cari_stok;
+   CREATE DATABASE cari_stok ENCODING 'UTF8';
    ```
-2. Bağlantıyı doğrulamak için proje kök dizininde şu komutu çalıştırın:
+2. Bağlantıyı ve PostgreSQL sürümünü (15+) doğrulamak için proje kök dizininde şu komutu çalıştırın:
    ```bash
    python -m app.db_test
    ```
-   Ekranda `[BAŞARILI]` çıktısını görmelisiniz.
+   Ekranda `[BAŞARILI]` çıktısını ve sunucu sürümünü görmelisiniz.
+3. Tabloları kurmak için repo kök klasöründeyken:
+   ```bash
+   psql -d cari_stok -f db/kur.sql
+   ```
+   - Windows'ta `psql` PATH'te değilse **"SQL Shell (psql)"** açın, sırayla `\cd C:/proje/yolu`, `\c cari_stok`, `\i db/kur.sql` yazın (yolda düz eğik çizgi `/` kullanın). Komut satırında `-U postgres` eklemeniz gerekebilir.
+   - Baştan başlamak (şemayı sıfırlamak) için önce `db/sifirla.sql` dosyasını aynı şekilde çalıştırın.
+   - `kur.sql` ilk hatada durur (`ON_ERROR_STOP`). Hata mesajının hangi dosyada çıktığına bakın.
+
+### 1.5. Sık Görülen Sorunlar
+- Türkçe Windows'ta bağlantı hatası `UnicodeDecodeError ... 0xfd` gibi görünebilir. Bu genelde şifre yanlış, veritabanı adı yanlış ya da PostgreSQL servisi kapalı demektir. Önce `.env` dosyasına bakın.
+- `extension "btree_gist" is not available` hatası PostgreSQL'in eksik kurulduğunu gösterir; kurulumu "contrib/ek paketler" dahil yenileyin.
+- Bir tablo dosyası `"relation ... does not exist"` derse, o tablonun bağlı olduğu üst tablo henüz repoya gelmemiştir: `git pull origin main` yapın.
 
 ---
 
-## 2. Git Kuralları ve İş Akışı
+## 2. Veri Sözlüğü ve Proje Dokümanları
 
-Kesin Kural: `main` dalına doğrudan kod/dosya push edilmez! Her geliştirme Pull Request (PR) üzerinden gelir.
+- **Modül Bazlı Veri Sözlüğü (`docs/veri_sozlugu/`):** 14 modül ve 96 tablonun tüm sütun, veri tipi ve kısıt tanımları `docs/veri_sozlugu/` altındaki Markdown dosyalarında yazılıdır. Tablo yazarken yalnızca kendi modülünüzün dosyasını açıp oradaki sütun listesine birebir uyun.
+- **Resmi Proje Belgeleri (`docs/`):**
+  - `docs/Veritabani_Proje_Analiz_Formu_Cari_Stok_v5.docx`
+  - `docs/Ek_Veri_Sozlugu_ve_Uygulama_Plani_v5.docx`
+- **Tur Görev Kartları ve Plan (`docs/tur_gorevleri/`):** Her turun kişisel görev kartları ve tur takvimi bu klasörde paylaşılır.
 
-### 2.1. Standart Geliştirme Döngüsü
+---
+
+## 3. Git Kuralları ve İş Akışı
+
+Kesin Kural: `main` dalına doğrudan tablo/kod push edilmez! Her görev ayrı dalda geliştirilir ve Pull Request (PR) üzerinden `main` dalına alınır.
+
+### 3.1. Standart Geliştirme Döngüsü
 1. Her çalışmaya başlamadan önce ana daldaki güncellemeleri çekin:
    ```bash
    git checkout main
@@ -48,84 +87,74 @@ Kesin Kural: `main` dalına doğrudan kod/dosya push edilmez! Her geliştirme Pu
    ```
 2. Size atanan görev için yeni bir dal açın ve o dala geçin:
    ```bash
-   git checkout -b kisi/gorev-id-aciklama
+   git checkout -b kisi/gorev-kodu-aciklama
    ```
-3. İlgili dosyaları düzenleyin, test edin ve sahneye alın:
+3. Yalnızca kendi görev kartınızdaki dosyaları düzenleyin (`db/01_tablolar/` içine sadece `CREATE TABLE` ve kısıtlar/indeksler; örnek veriler `db/02_ornek_veri/`, kısıt testleri `db/testler/` altına), `db/sifirla.sql` + `db/kur.sql` ile test edin ve sahneye alın:
    ```bash
    git add .
    ```
 4. Görev kodunu belirten net bir commit mesajı yazın:
    ```bash
-   git commit -m "GÖREV-ID: Yapılan işin kısa özeti"
+   git commit -m "GÖREV-KODU: Yapılan işin kısa özeti"
    ```
 5. Dalınızı GitHub'a gönderin:
    ```bash
-   git push -u origin kisi/gorev-id-aciklama
+   git push -u origin kisi/gorev-kodu-aciklama
    ```
-6. GitHub arayüzüne girerek açılan bildirimden `main` dalına doğru bir **Pull Request (PR)** oluşturun ve inceleme için yöneticiyi (Zekeriya) atayın.
+6. GitHub arayüzüne girerek `main` dalına doğru bir **Pull Request (PR)** oluşturun (önce Yoldaş, ardından Zekeriya inceler; Yoldaş'ın PR'larını Zekeriya inceler).
 
 ---
 
-### 2.2. Ekip Üyeleri İçin Örnek Komut Akışları
+### 3.2. Ekip Üyeleri İçin Tur 2 Örnek Komut Akışları
 
-#### 1. Buğra (İlk Görev: B-01 Depolar Tablosu)
+#### 1. Emin (Kritik Yol — İlk Görev: `Em-02` Referans Tabloları 01, 03, 04, 05, 07, 08)
 ```bash
-# 1. Dalı aç ve geçiş yap
-git checkout -b bugra/B-01-depolar
+git checkout main
+git pull origin main
+git checkout -b emin/Em-02-referans-1
 
-# ... db/01_tablolar/05_depolar.sql dosyasını yaz ve test et ...
+# ... db/01_tablolar/ altındaki 01, 03, 04, 05, 07, 08 dosyalarını yaz ve kur.sql ile test et ...
 
-# 2. Değişiklikleri kaydet
 git add .
-git commit -m "B-01: Depolar tablosu ve kısıtları tanımlandı"
-
-# 3. Dalı uzak depoya gönder
-git push -u origin bugra/B-01-depolar
+git commit -m "Em-02: M1 temel referans tablolari (01, 03, 04, 05, 07, 08) tamamlandi"
+git push -u origin emin/Em-02-referans-1
 ```
 
-#### 2. Yoldaş (İlk Görev: Yo-01 Kategoriler Tablosu)
+#### 2. Yoldaş (İlk Görev: `Yo-01` Birimler, Vergi_Tanimlari, Muadil_Gruplari — 22, 23, 27)
 ```bash
-# 1. Dalı aç ve geçiş yap
-git checkout -b yoldas/Yo-01-kategoriler
+git checkout main
+git pull origin main
+git checkout -b yoldas/Yo-01-birim-vergi-muadil
 
-# ... db/01_tablolar/06_kategoriler.sql dosyasını yaz ve test et ...
+# ... 22, 23, 27 tablo dosyalarını, M04_katalog_veri.sql ve M04_katalog_testleri.sql dosyalarını yaz ...
 
-# 2. Değişiklikleri kaydet
 git add .
-git commit -m "Yo-01: Kategoriler tablosu ve self-ref ilişkisi tamamlandı"
-
-# 3. Dalı uzak depoya gönder
-git push -u origin yoldas/Yo-01-kategoriler
+git commit -m "Yo-01: Birimler, Vergi_Tanimlari ve Muadil_Gruplari tamamlandi"
+git push -u origin yoldas/Yo-01-birim-vergi-muadil
 ```
 
-#### 3. Emin (İlk Görev: E-01 İşletme Verileri ve Kısıt Testleri)
+#### 3. Buğra (İlk Görev: `Bu-02` Hareket_Tipleri — 43)
 ```bash
-# 1. Dalı aç ve geçiş yap
-git checkout -b emin/E-01-isletmeler-test
+git checkout main
+git pull origin main
+git checkout -b bugra/Bu-02-hareket-tipleri
 
-# ... db/02_ornek_veri/ ve db/testler/ dosyalarını hazırla ...
+# ... db/01_tablolar/43_hareket_tipleri.sql, M06_depo_veri.sql ve M06_depo_testleri.sql yaz ...
 
-# 2. Değişiklikleri kaydet
 git add .
-git commit -m "E-01: İşletmeler örnek verileri ve kısıt doğrulama testleri eklendi"
-
-# 3. Dalı uzak depoya gönder
-git push -u origin emin/E-01-isletmeler-test
+git commit -m "Bu-02: Hareket_Tipleri"
+git push -u origin bugra/Bu-02-hareket-tipleri
 ```
 
-#### 4. Zekeriya (İlk Görev: Z-02 Roller ve İşletmeler Referans Tabloları)
+#### 4. Zekeriya (Tur 2: `M2` İşletme/Şube/Adres 09–14 ve `M3` RBAC 15–19)
 ```bash
-# 1. Dalı aç ve geçiş yap
-git checkout -b zekeriya/Z-02-roller-isletmeler
+git checkout main
+git pull origin main
+git checkout -b zekeriya/Tur2-M02-M03
 
-# ... db/01_tablolar/01_roller.sql ve 02_isletmeler.sql dosyalarını yaz ...
+# ... 09-19 arası M2 ve M3 tablolarını ve db/02_ornek_veri/M02_isletme_veri.sql dosyasını hazırla ...
 
-# 2. Değişiklikleri kaydet
 git add .
-git commit -m "Z-02: Referans tablolar (Roller ve Isletmeler) kısıtlarıyla tamamlandı"
-
-# 3. Dalı uzak depoya gönder
-git push -u origin zekeriya/Z-02-roller-isletmeler
-```
-
+git commit -m "Tur2: M2 (09-14), M3 (15-19) tablolari ve M02 ornek verisi eklendi"
+git push -u origin zekeriya/Tur2-M02-M03
 ```
