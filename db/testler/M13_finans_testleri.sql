@@ -78,3 +78,9 @@
 -- Hata Mesajı: ERROR:  new row for relation "cari_mutabakatlar" violates check constraint "chk_cari_mutabakat_ay"
 -- Detay: DETAIL:  Failing row contains (3, 1, 2, 2026, 13, CARI, 1000.00, null, BEKLIYOR).
 -- Tetiklenen Kısıt: chk_cari_mutabakat_ay (CHECK donem_ay BETWEEN 1 AND 12)
+
+-- Deneme 13 (Tur4): Mutabakatta alacaklı ve borçlu işletmeyi aynı girme
+-- INSERT INTO Cari_Mutabakatlar (alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay, tip, karsi_taraf_bakiyesi, durum) VALUES (1, 1, 2026, 9, 'CARI', 1000.00, 'BEKLIYOR');
+-- Hata Mesajı: ERROR:  new row for relation "cari_mutabakatlar" violates check constraint "chk_cari_mutabakat_farkli_taraf"
+-- Detay: DETAIL:  Failing row contains (4, 1, 1, 2026, 9, CARI, 1000.00, null, BEKLIYOR).
+-- Tetiklenen Kısıt: chk_cari_mutabakat_farkli_taraf (CHECK alacakli_isletme_id <> borclu_isletme_id)

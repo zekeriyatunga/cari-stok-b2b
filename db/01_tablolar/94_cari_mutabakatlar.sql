@@ -17,5 +17,6 @@ CREATE TABLE Cari_Mutabakatlar (
     CONSTRAINT chk_cari_mutabakat_tip CHECK (tip IN ('CARI', 'BA', 'BS')),
     CONSTRAINT chk_cari_mutabakat_belge_adedi CHECK (karsi_taraf_belge_adedi >= 0),
     CONSTRAINT chk_cari_mutabakat_durum CHECK (durum IN ('BEKLIYOR', 'MUTABIK', 'ITIRAZ')),
-    CONSTRAINT uq_cari_mutabakat_donem UNIQUE (alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay, tip)
+    CONSTRAINT uq_cari_mutabakat_donem UNIQUE (alacakli_isletme_id, borclu_isletme_id, donem_yil, donem_ay, tip),
+    CONSTRAINT chk_cari_mutabakat_farkli_taraf CHECK (alacakli_isletme_id <> borclu_isletme_id)
 );
