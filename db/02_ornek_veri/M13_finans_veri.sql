@@ -36,3 +36,49 @@ INSERT INTO Kasalar (sube_id, para_birimi_id, kod, ad, sorumlu_id) VALUES
     'KASA-001', 'Merkez Nakit Kasası',
     (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
 );
+
+-- 4. Cek_Senetler (87) — 1 çek (bankalı), 1 senet (bankasız)
+INSERT INTO Cek_Senetler (evrak_tipi, portfoy_no, seri_no, banka_id, kesideci_isletme_id, para_birimi_id,
+                          tutar, duzenleme_tarihi, vade_tarihi) VALUES
+(
+    'CEK', 'PRT-2027-0001', 'CK-123456',
+    (SELECT banka_id FROM Bankalar ORDER BY banka_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    15000.00, '2027-01-05', '2027-02-05'
+),
+(
+    'SENET', 'PRT-2027-0002', 'SN-000789',
+    NULL,
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    8000.00, '2027-01-05', '2027-03-05'
+);
+
+-- 5. Odemeler (88) — 3 ödeme (havale, çek, iptal edilmiş nakit)
+INSERT INTO Odemeler (odeme_no, odeyen_isletme_id, alan_isletme_id, yontem_id, para_birimi_id, kur_degeri,
+                      tutar, odeme_tarihi, dekont_no, durum) VALUES
+(
+    'ODM-2027-0001',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'HAVALE_EFT'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 7000.00, '2027-01-08', 'DKT-998877', 'ONAYLANDI'
+),
+(
+    'ODM-2027-0002',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'CEK'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 15000.00, '2027-01-09', NULL, 'ONAYLANDI'
+),
+(
+    'ODM-2027-0003',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'NAKIT'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 500.00, '2027-01-10', NULL, 'IPTAL'
+);
