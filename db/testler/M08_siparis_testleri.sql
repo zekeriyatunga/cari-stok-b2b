@@ -56,3 +56,26 @@
 -- Hata Mesajı: ERROR: new row for relation "stok_rezervasyonlari" violates check constraint "chk_stok_rezervasyonlari_durum"
 -- Detay: DETAIL:  Failing row contains (2, 1, 1, null, 10.000, BEKLEMEDE, 2026-12-14 13:52:41.691713+00).
 -- Tetiklenen Kısıt: chk_stok_rezervasyonlari_durum (CHECK durum IN ('AKTIF','SEVK','IPTAL'))
+
+-- Tetikleyici denemeleri (Tur 4)
+-- Ön koşul: db/04_fonksiyon_trigger altındaki trg_belge_toplam ve trg_siparis_durum_tarihce dosyaları yüklenmiş olmalıdır.
+-- Not: Veriyi değiştiren denemeler BEGIN ... ROLLBACK arasındadır, kalıcı değişiklik yapmaz.
+
+-- Kontrol 1 (Tur4): Kalem silinince sipariş toplamı yeniden hesaplanır (tek kalem silindiği için 0)
+-- BEGIN;
+-- DELETE FROM Siparis_Detaylari WHERE siparis_id = (SELECT siparis_id FROM Siparisler WHERE siparis_no = 'SIP-2027-0002');
+-- SELECT genel_toplam FROM Siparisler WHERE siparis_no = 'SIP-2027-0002';
+-- ROLLBACK;
+-- Sonuç: 0.00
+
+-- Kontrol 2 (Tur4): Durum değişince geçiş, yapan kullanıcıyla birlikte tarihçeye yazılır
+-- BEGIN;
+-- SET LOCAL app.kullanici_id = '1';
+-- UPDATE Siparisler SET durum_id = (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAY_BEKLIYOR') WHERE siparis_no = 'SIP-2027-0002';
+-- SELECT e.kod, y.kod, t.kullanici_id FROM Siparis_Durum_Tarihcesi t JOIN Siparis_Durumlari e ON e.durum_id = t.eski_durum_id JOIN Siparis_Durumlari y ON y.durum_id = t.yeni_durum_id JOIN Siparisler s ON s.siparis_id = t.siparis_id WHERE s.siparis_no = 'SIP-2027-0002';
+-- ROLLBACK;
+-- Sonuç: TASLAK, ONAY_BEKLIYOR, 1
+
+-- Deneme 10 (Tur4): app.kullanici_id ayarlanmadan sipariş durumunu değiştirme
+-- UPDATE Siparisler SET durum_id = (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAY_BEKLIYOR') WHERE siparis_no = 'SIP-2027-0002';
+-- Hata Mesajı: ERROR: Sipariş durumu değiştirilemedi: app.kullanici_id ayarlanmamış
