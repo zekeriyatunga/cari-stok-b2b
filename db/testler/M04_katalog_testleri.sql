@@ -135,3 +135,52 @@
 -- UPDATE Kategoriler SET ust_kategori_id = (SELECT kategori_id FROM Kategoriler WHERE kod = 'MEDIKAL') WHERE kod = 'GIDA-ICECEK' RETURNING kod, ust_kategori_id;
 -- Sonuç: ('GIDA-ICECEK', 1)
 
+-- Deneme 20 (Yo-10): SAYI tipli özelliğe (OLCUM_UST_SINIR) metin değer yazma
+-- UPDATE Varyant_Ozellik_Degerleri SET deger_sayi = NULL, deger_metin = 'kırk iki' WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'TRM-DIJ-01-STD') AND ozellik_id = (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'OLCUM_UST_SINIR');
+-- Hata Mesajı: ERROR: Özellik 3 tipi SAYI ama METIN değeri girildi
+-- Tetiklenen Kısıt: trg_ozellik_deger_tip_kontrol (tetikleyici: dolu sütun özelliğin veri_tipi ile uyuşmuyor)
+
+-- Deneme 21 (Yo-10): MED-SARF kategorisine tanımlı BEDEN özelliğini MED-CIHAZ ürününün varyantına (termometre) yazma
+-- INSERT INTO Varyant_Ozellik_Degerleri (varyant_id, ozellik_id, deger_metin) VALUES ((SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'TRM-DIJ-01-STD'), (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'BEDEN'), 'M');
+-- Hata Mesajı: ERROR: Özellik 1 varyantın (varyant_id=4) ürün kategorisine tanımlı değil
+-- Tetiklenen Kısıt: trg_ozellik_deger_tip_kontrol (tetikleyici: özellik, varyantın kategori zincirinde tanımlı değil)
+
+-- Deneme 22 (Yo-10): Zorunlu özelliğin (BEDEN) değerini silme
+-- DELETE FROM Varyant_Ozellik_Degerleri WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S') AND ozellik_id = (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'BEDEN');
+-- Hata Mesajı: ERROR: Zorunlu özelliğin (ozellik_id=1) değeri silinemez
+-- Tetiklenen Kısıt: trg_ozellik_deger_tip_kontrol (tetikleyici BEFORE DELETE: zorunlu özellik değeri silinemez)
+
+-- Kontrol 6 (Yo-10): Doğru tipte ve doğru kategoride değer ekleme kabul ediliyor (maske MED-SARF, BEDEN METIN)
+-- INSERT INTO Varyant_Ozellik_Degerleri (varyant_id, ozellik_id, deger_metin) VALUES ((SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'MSK-CER-3K-MAVI'), (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'BEDEN'), 'Tek Beden') RETURNING varyant_id, ozellik_id, deger_metin;
+-- Sonuç: (3, 1, Tek Beden)
+
+-- Kontrol 7 (Yo-10): Zorunlu olmayan özelliğin (STERIL_MI) değeri silinebiliyor
+-- DELETE FROM Varyant_Ozellik_Degerleri WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S') AND ozellik_id = (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'STERIL_MI') RETURNING ozellik_id, deger_mantiksal;
+-- Sonuç: (2, false)
+
+-- Kontrol 8 (Yo-10): Liste fiyatı değişince tarihçeye eski ve yeni fiyat yazılıyor (oturum kullanıcısı ayarlı değil, degistiren_id boş)
+-- UPDATE Urun_Varyantlari SET liste_fiyati = 15.25 WHERE sku = 'ELD-NTR-001-S';
+-- SELECT eski_fiyat, yeni_fiyat, degistiren_id FROM Urun_Fiyat_Gecmisi WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S') ORDER BY gecmis_id DESC LIMIT 1;
+-- Sonuç: (14.50, 15.25, NULL)
+
+-- Kontrol 9 (Yo-10): app.kullanici_id ayarlıyken değiştiren kullanıcı da kaydediliyor
+-- SELECT set_config('app.kullanici_id', (SELECT kullanici_id::text FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), true);
+-- UPDATE Urun_Varyantlari SET liste_fiyati = 15.00 WHERE sku = 'ELD-NTR-001-S';
+-- SELECT eski_fiyat, yeni_fiyat, degistiren_id FROM Urun_Fiyat_Gecmisi WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S') ORDER BY gecmis_id DESC LIMIT 1;
+-- Sonuç: (14.50, 15.00, 1)
+
+-- Kontrol 10 (Yo-10): Fiyat aynı değerle güncellenince tarihçe satırı yazılmıyor (örnek verideki tek kayıt kalıyor)
+-- UPDATE Urun_Varyantlari SET liste_fiyati = liste_fiyati WHERE sku = 'ELD-NTR-001-S';
+-- SELECT count(*) FROM Urun_Fiyat_Gecmisi WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S');
+-- Sonuç: 1
+
+-- Deneme 23 (Yo-10): Negatif fiyatla güncelleme CHECK'e takılıyor; tetikleyici AFTER olduğu için hiç çalışmıyor, tarihçeye yanlış satır düşmüyor
+-- UPDATE Urun_Varyantlari SET liste_fiyati = -1 WHERE sku = 'ELD-NTR-001-S';
+-- Hata Mesajı: ERROR: new row for relation "urun_varyantlari" violates check constraint "chk_urun_varyantlari_fiyat"
+-- Detay: Failing row contains (1, 1, 1, 1, ELD-NTR-001-S, 08691234500110, S Beden, -1.00, t).
+-- Tetiklenen Kısıt: chk_urun_varyantlari_fiyat (CHECK liste_fiyati >= 0 kısıtı)
+
+-- Kontrol 11 (Yo-10): Deneme 23 sonrası tarihçe sayısı değişmedi
+-- SELECT count(*) FROM Urun_Fiyat_Gecmisi WHERE varyant_id = (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S');
+-- Sonuç: 1
+

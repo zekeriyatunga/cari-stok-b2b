@@ -109,3 +109,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 \i db/04_fonksiyon_trigger/fn_gecerli_vergi_orani.sql
 \i db/04_fonksiyon_trigger/fn_efektif_birim_fiyat.sql
 \i db/04_fonksiyon_trigger/trg_kategori_dongu_engel.sql
+\i db/04_fonksiyon_trigger/trg_ozellik_deger_tip_kontrol.sql
+\i db/04_fonksiyon_trigger/trg_fiyat_gecmisi.sql
+\i db/04_fonksiyon_trigger/trg_recete_bilesen_kontrol.sql
+\i db/04_fonksiyon_trigger/trg_kalite_sonuc_lot.sql

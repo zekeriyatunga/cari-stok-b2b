@@ -2,6 +2,7 @@
 -- Sahibi: Yoldas
 -- Ön koşul: db/kur.sql, M01-M04 verileri, Buğra'nın Depo_Lokasyonlari ve Parti_Lotlar verileri ve M10_uretim_veri.sql yüklenmiş olmalıdır.
 -- Not: Her hatalı INSERT tek tek çalıştırılmış, alınan PostgreSQL hata mesajı ve ilgili kısıt altına yorum olarak eklenmiştir.
+-- Not 2: Bu-05 main'e gelmeden önce denemeler, sözlükteki tanımla yerelde kurulan geçici Parti_Lotlar (2 lot) üzerinde çalıştırıldı.
 
 -- Deneme 1 (Tur4-M10): Aynı mamul varyantı için aynı versiyon numarasıyla ikinci reçete ekleme
 -- INSERT INTO Receteler (mamul_varyant_id, kod, versiyon) VALUES ((SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'SET-PANSUMAN-01-STD'), 'RCT-PANSUMAN-01B', 1);
@@ -38,4 +39,44 @@
 -- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_kalite_kontrol_kayitlari_lot_kriter"
 -- Detay: Key (lot_id, kriter_id)=(1, 1) already exists.
 -- Tetiklenen Kısıt: uq_kalite_kontrol_kayitlari_lot_kriter (UNIQUE(lot_id, kriter_id) tablo kısıtı)
+
+-- Deneme 7 (Yo-10): Reçeteye bileşen olarak reçetenin kendi mamulünü (pansuman seti) ekleme
+-- INSERT INTO Recete_Bilesenleri (recete_id, bilesen_varyant_id, birim_id, miktar) VALUES ((SELECT recete_id FROM Receteler WHERE kod = 'RCT-PANSUMAN-01'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'SET-PANSUMAN-01-STD'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 1);
+-- Hata Mesajı: ERROR: Reçete 1 için bileşen, reçetenin mamulü (varyant_id=5) olamaz
+-- Tetiklenen Kısıt: trg_recete_bilesen_kontrol (tetikleyici: bileşen reçetenin mamulü olamaz)
+
+-- Kontrol 1 (Yo-10): Mamul dışında bir varyant (termometre) bileşen olarak ekleniyor
+-- INSERT INTO Recete_Bilesenleri (recete_id, bilesen_varyant_id, birim_id, miktar) VALUES ((SELECT recete_id FROM Receteler WHERE kod = 'RCT-PANSUMAN-01'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'TRM-DIJ-01-STD'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 1) RETURNING recete_id, bilesen_varyant_id, miktar;
+-- Sonuç: (1, 4, 1.0000)
+
+-- Kontrol 2 (Yo-10): M10 örnek verisi yüklenince ilk lot (kritik AMBALAJ kriteri uygun) ONAYLI oldu, ikinci lot KARANTINA'da
+-- SELECT lot_no, kalite_durumu FROM Parti_Lotlar ORDER BY lot_id;
+-- Sonuç: (LOT-2026-001, ONAYLI); (LOT-2026-002, KARANTINA)
+
+-- Kontrol 3 (Yo-10): Kritik kriterde (AMBALAJ) uygun değil sonucu lotu RED yapıyor
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'AMBALAJ'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), NULL, FALSE);
+-- SELECT kalite_durumu FROM Parti_Lotlar WHERE lot_id = (SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1);
+-- Sonuç: RED
+
+-- Kontrol 4 (Yo-10): Kritik olmayan kriterde (NEM) uygun değil sonucu lotun durumunu değiştirmiyor
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'NEM'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 15.0, FALSE);
+-- SELECT kalite_durumu FROM Parti_Lotlar WHERE lot_id = (SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1);
+-- Sonuç: KARANTINA
+
+-- Kontrol 5 (Yo-10): Tek kritik kriter (AMBALAJ) uygun olunca lot KARANTINA'dan ONAYLI'ya geçiyor
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'AMBALAJ'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), NULL, TRUE);
+-- SELECT kalite_durumu FROM Parti_Lotlar WHERE lot_id = (SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1);
+-- Sonuç: ONAYLI
+
+-- Kontrol 6 (Yo-10): RED olan lot, sonradan gelen uygun sonuçla ONAYLI olmuyor (RED kalıcı)
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'AMBALAJ'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), NULL, FALSE);
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'NEM'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 7.5, TRUE);
+-- SELECT kalite_durumu FROM Parti_Lotlar WHERE lot_id = (SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1);
+-- Sonuç: RED
+
+-- Deneme 8 (Yo-10): Sonucu (uygun_mu) boş bırakılan kalite kaydı ekleme
+-- INSERT INTO Kalite_Kontrol_Kayitlari (lot_id, kriter_id, uzman_id, olculen_deger, uygun_mu) VALUES ((SELECT lot_id FROM Parti_Lotlar ORDER BY lot_id OFFSET 1 LIMIT 1), (SELECT kriter_id FROM Kalite_Kontrol_Kriterleri WHERE kod = 'NEM'), (SELECT kullanici_id FROM Kullanicilar WHERE kullanici_adi = 'zekeriya.admin'), 8.0, NULL);
+-- Hata Mesajı: ERROR: null value in column "uygun_mu" of relation "kalite_kontrol_kayitlari" violates not-null constraint
+-- Detay: Failing row contains (8, 2, 2, 1, 8.0000, null, 2026-12-14 21:52:14.860225+03).
+-- Tetiklenen Kısıt: uygun_mu NOT NULL kısıtı (tetikleyici sonuç bilinmeden çalışmaz)
 
