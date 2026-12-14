@@ -107,3 +107,30 @@ INSERT INTO Depo_Urun_Parametreleri (depo_id, varyant_id, min_stok, max_stok, ye
     NULL,
     200.000
 );
+
+-- 6. Parti_Lotlar (44) — 3 lot (ONAYLI, KARANTINA, RED)
+INSERT INTO Parti_Lotlar (varyant_id, tedarikci_isletme_id, lot_no, uretim_tarihi, son_kullanma_tarihi, kalite_durumu) VALUES
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
+    'LOT-2026-001',
+    '2026-01-10',
+    '2028-01-10',
+    'ONAYLI'
+),
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 1 LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'),
+    'LOT-2026-002',
+    '2026-06-01',
+    '2028-06-01',
+    'KARANTINA'
+),
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 2 LIMIT 1),
+    NULL,
+    'LOT-2026-003',
+    '2026-02-15',
+    '2027-02-15',
+    'RED'
+);

@@ -62,3 +62,21 @@
 -- Hata Mesajı: ERROR: new row for relation "depo_urun_parametreleri" violates check constraint "chk_depo_urun_parametreleri_max_stok"
 -- Detay: Failing row contains (1, 3, 100.000, 50.000, null).
 -- Tetiklenen Kısıt: chk_depo_urun_parametreleri_max_stok (CHECK max_stok >= min_stok kısıtı)
+
+-- Deneme 11 (Bu-05): Parti_Lotlar için aynı üründe aynı lot numarasını ikinci kez ekleme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-2026-001');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_parti_lotlar_varyant_lot"
+-- Detay: Key (varyant_id, lot_no)=(1, LOT-2026-001) already exists.
+-- Tetiklenen Kısıt: uq_parti_lotlar_varyant_lot (UNIQUE(varyant_id, lot_no) tablo kısıtı)
+
+-- Deneme 12 (Bu-05): Parti_Lotlar için son kullanma tarihini üretim tarihinden önce girme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no, uretim_tarihi, son_kullanma_tarihi) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-HATA-TARIH', '2026-06-01', '2026-05-01');
+-- Hata Mesajı: ERROR: new row for relation "parti_lotlar" violates check constraint "chk_parti_lotlar_tarih"
+-- Detay: Failing row contains (5, 1, null, LOT-HATA-TARIH, 2026-06-01, 2026-05-01, KARANTINA).
+-- Tetiklenen Kısıt: chk_parti_lotlar_tarih (CHECK son_kullanma_tarihi > uretim_tarihi kısıtı)
+
+-- Deneme 13 (Bu-05): Parti_Lotlar için geçersiz kalite_durumu girme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no, kalite_durumu) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-HATA-KALITE', 'BEKLEMEDE');
+-- Hata Mesajı: ERROR: new row for relation "parti_lotlar" violates check constraint "chk_parti_lotlar_kalite"
+-- Detay: Failing row contains (6, 1, null, LOT-HATA-KALITE, null, null, BEKLEMEDE).
+-- Tetiklenen Kısıt: chk_parti_lotlar_kalite (CHECK kalite_durumu IN ('KARANTINA', 'ONAYLI', 'RED') kısıtı)
