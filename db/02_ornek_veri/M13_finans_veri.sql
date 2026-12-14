@@ -1,0 +1,84 @@
+-- Modül M13 Örnek Verileri: Ödeme ve Finans (Tablo 84-88)
+-- Sahibi: Emin
+-- Ön koşul: db/kur.sql, M01_referans_veri.sql, M02_isletme_veri.sql ve M03_rbac_veri.sql yüklenmiş olmalıdır.
+-- Not: Kimlik (PK) sütunlarına değer verilmez. Başka tablolara bağlanan değerler alt sorguyla alınır.
+
+-- 1. Odeme_Yontemleri (84) — 7 yöntem
+INSERT INTO Odeme_Yontemleri (kod, ad, cek_senet_gerektirir_mi, valor_gun) VALUES
+    ('HAVALE_EFT', 'Havale / EFT',        FALSE, 0),
+    ('NAKIT',      'Nakit',               FALSE, 0),
+    ('KREDI_KARTI','Kredi Kartı',         FALSE, 1),
+    ('DBS',        'Doğrudan Borçlandırma Sistemi', FALSE, 0),
+    ('CEK',        'Çek',                 TRUE,  0),
+    ('SENET',      'Senet',               TRUE,  0),
+    ('MAHSUP',     'Mahsup',              FALSE, 0);
+
+-- 2. Banka_Hesaplari (85) — 2 hesap (biri vadesiz, biri DBS)
+INSERT INTO Banka_Hesaplari (isletme_id, banka_id, para_birimi_id, iban, hesap_tipi) VALUES
+(
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT banka_id FROM Bankalar ORDER BY banka_id LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    'TR330006100519786457841326', 'VADESIZ'
+),
+(
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT banka_id FROM Bankalar ORDER BY banka_id OFFSET 1 LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    'TR120006200000112345678901', 'DBS'
+);
+
+-- 3. Kasalar (86) — 1 kasa
+INSERT INTO Kasalar (sube_id, para_birimi_id, kod, ad, sorumlu_id) VALUES
+(
+    (SELECT sube_id FROM Isletme_Subeleri ORDER BY sube_id LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    'KASA-001', 'Merkez Nakit Kasası',
+    (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
+);
+
+-- 4. Cek_Senetler (87) — 1 çek (bankalı), 1 senet (bankasız)
+INSERT INTO Cek_Senetler (evrak_tipi, portfoy_no, seri_no, banka_id, kesideci_isletme_id, para_birimi_id,
+                          tutar, duzenleme_tarihi, vade_tarihi) VALUES
+(
+    'CEK', 'PRT-2027-0001', 'CK-123456',
+    (SELECT banka_id FROM Bankalar ORDER BY banka_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    15000.00, '2027-01-05', '2027-02-05'
+),
+(
+    'SENET', 'PRT-2027-0002', 'SN-000789',
+    NULL,
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    8000.00, '2027-01-05', '2027-03-05'
+);
+
+-- 5. Odemeler (88) — 3 ödeme (havale, çek, iptal edilmiş nakit)
+INSERT INTO Odemeler (odeme_no, odeyen_isletme_id, alan_isletme_id, yontem_id, para_birimi_id, kur_degeri,
+                      tutar, odeme_tarihi, dekont_no, durum) VALUES
+(
+    'ODM-2027-0001',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'HAVALE_EFT'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 7000.00, '2027-01-08', 'DKT-998877', 'ONAYLANDI'
+),
+(
+    'ODM-2027-0002',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'CEK'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 15000.00, '2027-01-09', NULL, 'ONAYLANDI'
+),
+(
+    'ODM-2027-0003',
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id OFFSET 1 LIMIT 1),
+    (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1),
+    (SELECT yontem_id FROM Odeme_Yontemleri WHERE kod = 'NAKIT'),
+    (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
+    1, 500.00, '2027-01-10', NULL, 'IPTAL'
+);

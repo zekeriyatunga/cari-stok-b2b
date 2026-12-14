@@ -5,7 +5,9 @@
 
 CREATE TABLE Ulkeler (
     ulke_id SMALLSERIAL PRIMARY KEY,
+    -- İki harfli ISO ülke kodu (TR, US) benzersizdir
     iso_kodu CHAR(2) NOT NULL UNIQUE,
     ad VARCHAR(80) NOT NULL,
+    -- Ülkenin varsayılan para birimi; bilinmiyorsa boş bırakılabilir (NOT NULL yok)
     varsayilan_pb_id SMALLINT REFERENCES Para_Birimleri(para_birimi_id)
 );
