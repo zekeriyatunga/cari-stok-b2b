@@ -20,9 +20,9 @@ Bu dosya veri sözlüğünün 4. ve 5. bölümlerinin kopyasıdır. Her nesnenin
 - **trg_kritik_stok_bildirim** — Stok_Bakiyeleri AFTER UPDATE. Depo toplamı Depo_Urun_Parametreleri.min_stok altına düşerse Bildirimler kaydı açar. *(Sahibi: Bugra)*
 - **trg_audit_log** — Siparisler, Faturalar, Urun_Varyantlari, Musteri_Ozel_Fiyatlar, Cari_Risk_Limitleri AFTER UPDATE/DELETE. Eski ve yeni satırı JSONB olarak Sistem_Loglari'na yazar. *(Sahibi: Bugra)*
 - **trg_siparis_onay** — Siparisler AFTER UPDATE OF durum_id. Rezerve eden duruma geçişte kalemleri FEFO sırasıyla SELECT … FOR UPDATE ile rezerve eder, yetersizlikte işlemi geri alır; iptalde rezervasyonları IPTAL yapar. *(Sahibi: Zekeriya)*
-- **trg_siparis_durum_tarihce** — Siparisler AFTER UPDATE OF durum_id. Geçişi Siparis_Durum_Tarihcesi'ne yazar. *(Sahibi: Zekeriya)*
+- **trg_siparis_durum_tarihce** — Siparisler AFTER UPDATE OF durum_id. Geçişi Siparis_Durum_Tarihcesi'ne yazar. Kullanıcıyı `app.kullanici_id` oturum değişkeninden okur, boşsa işlemi reddeder. *(Sahibi: Zekeriya)*
 - **trg_rezervasyon_bakiye** — Stok_Rezervasyonlari AFTER INSERT/UPDATE. AKTIF rezervasyon toplamını Stok_Bakiyeleri.rezerve_miktar'a yansıtır. *(Sahibi: Zekeriya)*
-- **trg_belge_toplam** — Teklif_Detaylari, Siparis_Detaylari, Fatura_Detaylari AFTER INSERT/UPDATE/DELETE. Başlıktaki genel_toplam'ı kalemlerden yeniden hesaplar (istisna a). *(Sahibi: Zekeriya)*
+- **trg_belge_toplam** — Teklif_Detaylari, Siparis_Detaylari, Fatura_Detaylari AFTER INSERT/UPDATE/DELETE. Başlıktaki genel_toplam'ı kalemlerden yeniden hesaplar (istisna a); iskonto düşülmüş, KDV dahil tutardır. *(Sahibi: Zekeriya)*
 - **trg_cari_risk_kontrol** — Siparisler BEFORE UPDATE OF durum_id. Onaya geçişte vw_cari_risk_durumu ile limiti kontrol eder; siparis_engelle_mi ise reddeder, değilse bildirim üretir. *(Sahibi: Emin)*
 - **trg_fatura_onay_cari** — Faturalar AFTER UPDATE OF durum. ONAYLANDI: tek cari kayıt (SATIS/FARK borç, IADE alacak). IPTAL: tek ters kayıt. *(Sahibi: Emin)*
 - **trg_odeme_cari** — Odemeler AFTER INSERT / UPDATE OF durum. Alacak kaydı açar; iptalde ters kayıt yazar. *(Sahibi: Emin)*
@@ -39,7 +39,7 @@ Bu dosya veri sözlüğünün 4. ve 5. bölümlerinin kopyasıdır. Her nesnenin
 - **fn_efektif_birim_fiyat(satici, alici, varyant, birim, miktar, tarih)** (Fonksiyon) — Öncelik: 1) aktif çerçeve sözleşme fiyatı, 2) müşteri özel fiyatı, 3) alıcıya atanmış fiyat listesinin miktar kademesi (öncelik sırasıyla), 4) liste fiyatı. *(Sahibi: Yoldas)*
 - **sp_stok_hareketi_yaz(...)** (Prosedür) — Stok giriş/çıkış ekranı için `SECURITY DEFINER` yetkisiyle ilgili kaynak belge satırını (sayım/irsaliye) ve `Stok_Hareketleri` kaydını tek transaction'da yazar; doğrudan tablo yazma yetkisi olmadan stok defterini günceller. *(Sahibi: Zekeriya)*
 - **sp_uretim_emri_tamamla(emir, miktar, lot_no)** (Prosedür) — Bileşenleri fire oranıyla URETIM_SARF, mamulü yeni lotla URETIM_GIRIS olarak tek transaction'da yazar. *(Sahibi: Yoldas)*
-- **sp_tekliften_siparis_olustur(teklif)** (Prosedür) — KABUL edilen teklifi sipariş ve kalemlerine çevirir, teklifi SIPARIS yapar. *(Sahibi: Zekeriya)*
+- **sp_tekliften_siparis_olustur(teklif)** (Prosedür) — KABUL edilen teklifi sipariş ve kalemlerine çevirir, teklifi SIPARIS yapar. Siparişi oluşturan kişi `app.kullanici_id` değişkeninden okunur. *(Sahibi: Zekeriya)*
 - **sp_irsaliyelerden_fatura_kes(irsaliye[])** (Prosedür) — Aynı taraflara ait irsaliyelerin faturalanmamış kalemlerinden TASLAK fatura üretir; cariye yazmaz. *(Sahibi: Emin)*
 - **sp_odeme_kaydet(...)** (Prosedür) — Ödeme, hesap hareketleri ve fatura kapatmalarını tek transaction'da yazar. *(Sahibi: Emin)*
 - **fn_skt_bildirim_uret()** (Zamanlanmış fonksiyon) — Günlük çalışır (pg_cron veya uygulama zamanlayıcısı); SKT'si 30 gün içinde olan lotlar için bildirim üretir. *(Sahibi: Bugra)*

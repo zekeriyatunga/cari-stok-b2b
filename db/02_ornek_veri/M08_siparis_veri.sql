@@ -4,6 +4,7 @@
 --           Yoldaş'ın ürün tabloları (Birimler, Urun_Varyantlari) ile Depo_Lokasyonlari (Buğra) dolu olmalıdır.
 -- Not: Kimlik (PK) sütunlarına değer verilmez. Alıcı = 1. işletme, satıcı = 2. işletme.
 --      Teslimat/fatura adresi alıcı işletmenin kendi adreslerinden seçilir (bileşik FK bunu zorunlu kılar).
+-- Not: genel_toplam KDV dahildir ve kalemlerle uyumludur. trg_belge_toplam kuruluysa kalemler eklenince aynı değeri hesaplar.
 
 -- 1. Siparis_Durumlari (55) — 7 durum
 INSERT INTO Siparis_Durumlari (kod, ad, sira_no, stok_rezerve_eder_mi, iptal_edilebilir_mi) VALUES
@@ -29,7 +30,7 @@ INSERT INTO Siparisler (siparis_no, alici_isletme_id, satici_isletme_id, teklif_
     (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'ONAYLANDI'),
     (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
-    1, 7000.00,
+    1, 6840.00,
     (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
 ),
 (
@@ -43,9 +44,12 @@ INSERT INTO Siparisler (siparis_no, alici_isletme_id, satici_isletme_id, teklif_
     (SELECT adres_id FROM Adresler WHERE isletme_id = (SELECT isletme_id FROM Isletmeler ORDER BY isletme_id LIMIT 1) ORDER BY adres_id LIMIT 1),
     (SELECT durum_id FROM Siparis_Durumlari WHERE kod = 'TASLAK'),
     (SELECT para_birimi_id FROM Para_Birimleri ORDER BY para_birimi_id LIMIT 1),
-    1, 0.00,
+    1, 13800.00,
     (SELECT kullanici_id FROM Kullanicilar ORDER BY kullanici_id LIMIT 1)
 );
+
+-- 1. siparişin teklifi artık siparişe dönüştü; aynı teklif ikinci kez siparişe çevrilemesin
+UPDATE Teklifler SET durum = 'SIPARIS' WHERE teklif_no = 'TKL-2027-0001' AND revizyon_no = 2;
 
 -- 3. Siparis_Detaylari (57) — 1. siparişe 2 kalem (biri mal fazlası), 2. siparişe 1 kalem
 INSERT INTO Siparis_Detaylari (siparis_id, varyant_id, birim_id, miktar, birim_fiyat, iskonto_orani, kdv_orani, mal_fazlasi_mi) VALUES
