@@ -103,3 +103,9 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 \i db/01_tablolar/94_cari_mutabakatlar.sql
 \i db/01_tablolar/95_sistem_loglari.sql
 \i db/01_tablolar/96_bildirimler.sql
+
+-- Fonksiyonlar ve tetikleyiciler (tablolardan sonra)
+\i db/04_fonksiyon_trigger/fn_birim_cevir.sql
+\i db/04_fonksiyon_trigger/fn_gecerli_vergi_orani.sql
+\i db/04_fonksiyon_trigger/fn_efektif_birim_fiyat.sql
+\i db/04_fonksiyon_trigger/trg_kategori_dongu_engel.sql

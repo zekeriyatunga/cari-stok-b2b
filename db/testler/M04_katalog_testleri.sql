@@ -105,3 +105,33 @@
 -- Detay: Key (urun_id, belge_tipi, belge_no)=(1, CE, CE-0197-2024-01157) already exists.
 -- Tetiklenen Kısıt: uq_urun_belgeleri_urun_tip_no (UNIQUE(urun_id, belge_tipi, belge_no) tablo kısıtı)
 
+-- Deneme 18 (Tur4): Kök kategoriyi (MEDIKAL) kendi alt kategorisine (MED-SARF) bağlayarak döngü oluşturma
+-- UPDATE Kategoriler SET ust_kategori_id = (SELECT kategori_id FROM Kategoriler WHERE kod = 'MED-SARF') WHERE kod = 'MEDIKAL';
+-- Hata Mesajı: ERROR: Kategori döngüsü: MEDIKAL kategorisi kendi alt dalındaki bir kategoriye (kategori_id=3) bağlanamaz
+-- Tetiklenen Kısıt: trg_kategori_dongu_engel (tetikleyici, üst zincirde kaydın kendisini bulunca RAISE EXCEPTION)
+
+-- Deneme 19 (Tur4): fn_birim_cevir ile ürün için tanımlı olmayan birime (PALET) çevirme
+-- SELECT fn_birim_cevir((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT birim_id FROM Birimler WHERE kod = 'PALET'), 1);
+-- Hata Mesajı: ERROR: Ürün 1 için birim 3 dönüşümü tanımlı değil
+-- Tetiklenen Kısıt: fn_birim_cevir (fonksiyon içindeki RAISE EXCEPTION, Urun_Birim_Donusumleri'nde satır yok)
+
+-- Kontrol 1 (Tur4): fn_birim_cevir: 3 koli eldiven kaç adet? (1 koli = 1000 adet, beklenen 3000)
+-- SELECT fn_birim_cevir((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 3);
+-- Sonuç: 3000.0000
+
+-- Kontrol 2 (Tur4): fn_birim_cevir: birim zaten temel birim (ADET) ise miktar aynen döner (beklenen 7)
+-- SELECT fn_birim_cevir((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 7);
+-- Sonuç: 7
+
+-- Kontrol 3 (Tur4): fn_gecerli_vergi_orani: KDV20 için 2023-01-01 tarihinde yürürlükteki oran (beklenen 18.00)
+-- SELECT fn_gecerli_vergi_orani((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'), '2023-01-01');
+-- Sonuç: 18.00
+
+-- Kontrol 4 (Tur4): fn_gecerli_vergi_orani: KDV20 için 2026-12-14 tarihinde yürürlükteki oran, süresiz dönem (beklenen 20.00)
+-- SELECT fn_gecerli_vergi_orani((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'), '2026-12-14');
+-- Sonuç: 20.00
+
+-- Kontrol 5 (Tur4): Alt kategoriyi başka bir kökün altına taşımak döngü değildir, tetikleyici izin verir
+-- UPDATE Kategoriler SET ust_kategori_id = (SELECT kategori_id FROM Kategoriler WHERE kod = 'MEDIKAL') WHERE kod = 'GIDA-ICECEK' RETURNING kod, ust_kategori_id;
+-- Sonuç: ('GIDA-ICECEK', 1)
+

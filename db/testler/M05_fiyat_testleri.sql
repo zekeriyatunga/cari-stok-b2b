@@ -45,3 +45,31 @@
 -- Detay: Failing row contains (4, 1, SEPET-HATA, Oransız sepet iskontosu denemesi, SEPET_ISKONTO, 2027-01-01, 2027-02-01, 10000.00, null).
 -- Tetiklenen Kısıt: chk_kampanyalar_tip_oran (CHECK (kampanya_tipi = 'SEPET_ISKONTO') = (indirim_orani IS NOT NULL) kısıtı)
 
+-- Kontrol 1 (Tur4): fn_efektif_birim_fiyat: Anadolu -> Marmara, eldiven S, 100 adet, 2027-03-01: özel fiyat dönemi içinde (beklenen 13.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 100, '2027-03-01');
+-- Sonuç: 13.00
+
+-- Kontrol 2 (Tur4): Aynı alıcı, 2027-08-01: özel fiyat bitmiş, bayi listesinin 51-200 kademesi (beklenen 13.25)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 100, '2027-08-01');
+-- Sonuç: 13.25
+
+-- Kontrol 3 (Tur4): Aynı alıcı, 10 adet, 2027-08-01: 1-50 kademesi (beklenen 14.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 10, '2027-08-01');
+-- Sonuç: 14.00
+
+-- Kontrol 4 (Tur4): Anadolu -> Ege Lojistik, 300 adet: özel fiyatı yok, 201 ve üstü kademesi (beklenen 12.50)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '4567890123'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 300, '2027-03-01');
+-- Sonuç: 12.50
+
+-- Kontrol 5 (Tur4): Anadolu -> Ege Lojistik, eldiven M (listede yok): varyantın liste fiyatı (beklenen 14.50)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '4567890123'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-M'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 5, '2027-03-01');
+-- Sonuç: 14.50
+
+-- Kontrol 6 (Tur4): Aynı ürün KOLI biriminde: liste fiyatı x 1000 adet (beklenen 14500.00)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '4567890123'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-M'), (SELECT birim_id FROM Birimler WHERE kod = 'KOLI'), 1, '2027-03-01');
+-- Sonuç: 14500.00
+
+-- Kontrol 7 (Tur4): Marmara -> Anadolu, eldiven S: M07 verisindeki aktif SZL-2027-0001 sözleşmesinin sabit fiyatı (beklenen 11.50)
+-- SELECT fn_efektif_birim_fiyat((SELECT isletme_id FROM Isletmeler WHERE vergi_no = '9876543210'), (SELECT isletme_id FROM Isletmeler WHERE vergi_no = '1234567890'), (SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-S'), (SELECT birim_id FROM Birimler WHERE kod = 'ADET'), 100, '2027-03-01');
+-- Sonuç: 11.50
+
