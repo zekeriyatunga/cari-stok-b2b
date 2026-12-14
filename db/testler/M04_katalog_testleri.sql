@@ -1,6 +1,6 @@
 -- Modül M4 Kısıt Doğrulama Denemeleri (Hatalı INSERT Senaryoları)
 -- Sahibi: Yoldas
--- Ön koşul: db/kur.sql, M01_referans_veri.sql ve M04_katalog_veri.sql yüklenmiş olmalıdır.
+-- Ön koşul: db/kur.sql, M01-M03 verileri ve M04_katalog_veri.sql yüklenmiş olmalıdır.
 -- Not: Her hatalı INSERT tek tek çalıştırılmış, alınan PostgreSQL hata mesajı ve ilgili kısıt altına yorum olarak eklenmiştir.
 
 -- Deneme 1 (Yo-01): Vergi_Tanimlari için listede olmayan vergi_tipi (OTV) ekleme
@@ -80,4 +80,28 @@
 -- Hata Mesajı: ERROR: new row for relation "vergi_oran_donemleri" violates check constraint "chk_vergi_oran_donemleri_oran"
 -- Detay: Failing row contains (9, 4, 120.00, 2031-01-01, 2031-12-31).
 -- Tetiklenen Kısıt: chk_vergi_oran_donemleri_oran (CHECK oran_yuzde 0 ile 100 arası kısıtı)
+
+-- Deneme 14 (Yo-06): İki değer sütunu (metin ve sayı) aynı anda dolu özellik değeri ekleme
+-- INSERT INTO Varyant_Ozellik_Degerleri (varyant_id, ozellik_id, deger_metin, deger_sayi) VALUES ((SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'ELD-NTR-001-M'), (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'STERIL_MI'), 'Evet', 1);
+-- Hata Mesajı: ERROR: new row for relation "varyant_ozellik_degerleri" violates check constraint "chk_varyant_ozellik_degerleri_tek_deger"
+-- Detay: Failing row contains (2, 2, Evet, 1.0000, null, null).
+-- Tetiklenen Kısıt: chk_varyant_ozellik_degerleri_tek_deger (CHECK num_nonnulls(...) = 1 kısıtı)
+
+-- Deneme 15 (Yo-06): Hiçbir değer sütunu dolu olmayan özellik değeri ekleme
+-- INSERT INTO Varyant_Ozellik_Degerleri (varyant_id, ozellik_id) VALUES ((SELECT varyant_id FROM Urun_Varyantlari WHERE sku = 'MSK-CER-3K-MAVI'), (SELECT ozellik_id FROM Ozellik_Tanimlari WHERE kod = 'BEDEN'));
+-- Hata Mesajı: ERROR: new row for relation "varyant_ozellik_degerleri" violates check constraint "chk_varyant_ozellik_degerleri_tek_deger"
+-- Detay: Failing row contains (3, 1, null, null, null, null).
+-- Tetiklenen Kısıt: chk_varyant_ozellik_degerleri_tek_deger (CHECK num_nonnulls(...) = 1 kısıtı, sıfır sütun dolu)
+
+-- Deneme 16 (Yo-06): Geçerlilik bitişi başlangıçtan önce olan belge ekleme
+-- INSERT INTO Urun_Belgeleri (urun_id, belge_tipi, belge_no, gecerlilik_baslangic, gecerlilik_bitis) VALUES ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'TRM-DIJ-01'), 'ISO', 'ISO-13485-HATA', '2026-01-01', '2025-12-31');
+-- Hata Mesajı: ERROR: new row for relation "urun_belgeleri" violates check constraint "chk_urun_belgeleri_tarih"
+-- Detay: Failing row contains (3, 3, ISO, ISO-13485-HATA, null, 2026-01-01, 2025-12-31, t).
+-- Tetiklenen Kısıt: chk_urun_belgeleri_tarih (CHECK gecerlilik_bitis IS NULL OR gecerlilik_bitis >= gecerlilik_baslangic kısıtı)
+
+-- Deneme 17 (Yo-06): Aynı ürüne aynı tip ve numarayla ikinci belge ekleme
+-- INSERT INTO Urun_Belgeleri (urun_id, belge_tipi, belge_no, veren_kurum, gecerlilik_baslangic) VALUES ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), 'CE', 'CE-0197-2024-01157', 'TÜV Rheinland', '2024-03-01');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_urun_belgeleri_urun_tip_no"
+-- Detay: Key (urun_id, belge_tipi, belge_no)=(1, CE, CE-0197-2024-01157) already exists.
+-- Tetiklenen Kısıt: uq_urun_belgeleri_urun_tip_no (UNIQUE(urun_id, belge_tipi, belge_no) tablo kısıtı)
 
