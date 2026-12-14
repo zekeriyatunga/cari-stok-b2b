@@ -3,3 +3,8 @@
 -- Tanım: docs/veri_sozlugu/M01_*.md dosyasında "06 · Bankalar" başlığı
 -- Not: Sadece CREATE TABLE ve kısıtları yaz. Örnek veri db/02_ornek_veri/, denemeler db/testler/ altına gider.
 
+CREATE TABLE Bankalar (
+    banka_id SMALLSERIAL PRIMARY KEY,
+    eft_kodu VARCHAR(5) NOT NULL UNIQUE,
+    ad VARCHAR(100) NOT NULL
+);
