@@ -178,3 +178,27 @@ INSERT INTO Garanti_Servis_Kayitlari (
     0.00,
     'ONARIMDA'
 );
+
+-- 9. Stok_Bakiyeleri (47) — 3 bakiye kaydı (biri lotsuz; kullanilabilir_miktar otomatik hesaplanır)
+INSERT INTO Stok_Bakiyeleri (varyant_id, lokasyon_id, lot_id, fiziksel_miktar, rezerve_miktar) VALUES
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1),
+    (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010101'),
+    (SELECT lot_id FROM Parti_Lotlar WHERE lot_no = 'LOT-2026-001'),
+    1200.000,
+    500.000
+),
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 1 LIMIT 1),
+    (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-SOG-S010101'),
+    (SELECT lot_id FROM Parti_Lotlar WHERE lot_no = 'LOT-2026-002'),
+    800.000,
+    0.000
+),
+(
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 3 LIMIT 1),
+    (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010201'),
+    NULL,
+    40.000,
+    5.000
+);

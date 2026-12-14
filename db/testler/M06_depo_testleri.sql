@@ -104,3 +104,21 @@
 -- Hata Mesajı: ERROR: duplicate key value violates unique constraint "seri_numaralari_uts_no_key"
 -- Detay: Key (uts_no)=(UTS-8691234500001) already exists.
 -- Tetiklenen Kısıt: seri_numaralari_uts_no_key (UNIQUE kısıtı)
+
+-- Deneme 18 (Bu-07): Stok_Bakiyeleri için rezerve miktarı fiziksel miktarı aşan kayıt ekleme
+-- INSERT INTO Stok_Bakiyeleri (varyant_id, lokasyon_id, lot_id, fiziksel_miktar, rezerve_miktar) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 2 LIMIT 1), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-GENEL'), NULL, 10.000, 15.000);
+-- Hata Mesajı: ERROR: new row for relation "stok_bakiyeleri" violates check constraint "chk_stok_bakiyeleri_rezerve_fiziksel"
+-- Detay: Failing row contains (4, 3, 1, null, 10.000, 15.000, -5.000).
+-- Tetiklenen Kısıt: chk_stok_bakiyeleri_rezerve_fiziksel (CHECK rezerve_miktar <= fiziksel_miktar kısıtı)
+
+-- Deneme 19 (Bu-07): Stok_Bakiyeleri için aynı ürün-lokasyon-lotsuz kombinasyonunu ikinci kez ekleme
+-- INSERT INTO Stok_Bakiyeleri (varyant_id, lokasyon_id, lot_id, fiziksel_miktar, rezerve_miktar) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 3 LIMIT 1), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-MRK-A010201'), NULL, 20.000, 0.000);
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_stok_bakiyeleri_varyant_lokasyon_lot"
+-- Detay: Key (varyant_id, lokasyon_id, lot_id)=(4, 3, null) already exists.
+-- Tetiklenen Kısıt: uq_stok_bakiyeleri_varyant_lokasyon_lot (UNIQUE NULLS NOT DISTINCT kısıtı)
+
+-- Deneme 20 (Bu-07): Stok_Bakiyeleri için kullanilabilir_miktar sütununa elle değer yazma
+-- INSERT INTO Stok_Bakiyeleri (varyant_id, lokasyon_id, lot_id, fiziksel_miktar, rezerve_miktar, kullanilabilir_miktar) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 2 LIMIT 1), (SELECT lokasyon_id FROM Depo_Lokasyonlari WHERE barkod = 'LOC-SOG-GENEL'), NULL, 50.000, 10.000, 40.000);
+-- Hata Mesajı: ERROR: cannot insert a non-DEFAULT value into column "kullanilabilir_miktar"
+-- Detay: Column "kullanilabilir_miktar" is a generated column.
+-- Tetiklenen Kısıt: GENERATED ALWAYS AS (fiziksel_miktar - rezerve_miktar) STORED tanımı
