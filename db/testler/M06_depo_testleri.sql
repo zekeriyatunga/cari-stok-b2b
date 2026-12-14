@@ -44,3 +44,39 @@
 -- Hata Mesajı: ERROR: new row for relation "depo_bolgeleri" violates check constraint "chk_depo_bolgeleri_tip"
 -- Detay: Failing row contains (6, 1, HATA-01, GECERSIZ).
 -- Tetiklenen Kısıt: chk_depo_bolgeleri_tip (CHECK bolge_tipi IN (...) kısıtı)
+
+-- Deneme 8 (Bu-04): Depo_Lokasyonlari için aynı bölgede aynı raf adresini ikinci kez ekleme
+-- INSERT INTO Depo_Lokasyonlari (bolge_id, koridor, raf, kat, goz, barkod) VALUES ((SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'), 'A', '01', '01', '01', 'LOC-HATA-ADRES');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_depo_lokasyonlari_adres"
+-- Detay: Key (bolge_id, koridor, raf, kat, goz)=(2, A, 01, 01, 01) already exists.
+-- Tetiklenen Kısıt: uq_depo_lokasyonlari_adres (UNIQUE(bolge_id, koridor, raf, kat, goz) tablo kısıtı)
+
+-- Deneme 9 (Bu-04): Depo_Lokasyonlari için aynı barkodu ikinci kez ekleme
+-- INSERT INTO Depo_Lokasyonlari (bolge_id, koridor, raf, kat, goz, barkod) VALUES ((SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'), 'A', '99', '99', '99', 'LOC-MRK-A010101');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "depo_lokasyonlari_barkod_key"
+-- Detay: Key (barkod)=(LOC-MRK-A010101) already exists.
+-- Tetiklenen Kısıt: depo_lokasyonlari_barkod_key (UNIQUE kısıtı)
+
+-- Deneme 10 (Bu-04): Depo_Urun_Parametreleri için max_stok değerini min_stok değerinden küçük girme
+-- INSERT INTO Depo_Urun_Parametreleri (depo_id, varyant_id, min_stok, max_stok) VALUES ((SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 2 LIMIT 1), 100.000, 50.000);
+-- Hata Mesajı: ERROR: new row for relation "depo_urun_parametreleri" violates check constraint "chk_depo_urun_parametreleri_max_stok"
+-- Detay: Failing row contains (1, 3, 100.000, 50.000, null).
+-- Tetiklenen Kısıt: chk_depo_urun_parametreleri_max_stok (CHECK max_stok >= min_stok kısıtı)
+
+-- Deneme 11 (Bu-05): Parti_Lotlar için aynı üründe aynı lot numarasını ikinci kez ekleme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-2026-001');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_parti_lotlar_varyant_lot"
+-- Detay: Key (varyant_id, lot_no)=(1, LOT-2026-001) already exists.
+-- Tetiklenen Kısıt: uq_parti_lotlar_varyant_lot (UNIQUE(varyant_id, lot_no) tablo kısıtı)
+
+-- Deneme 12 (Bu-05): Parti_Lotlar için son kullanma tarihini üretim tarihinden önce girme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no, uretim_tarihi, son_kullanma_tarihi) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-HATA-TARIH', '2026-06-01', '2026-05-01');
+-- Hata Mesajı: ERROR: new row for relation "parti_lotlar" violates check constraint "chk_parti_lotlar_tarih"
+-- Detay: Failing row contains (5, 1, null, LOT-HATA-TARIH, 2026-06-01, 2026-05-01, KARANTINA).
+-- Tetiklenen Kısıt: chk_parti_lotlar_tarih (CHECK son_kullanma_tarihi > uretim_tarihi kısıtı)
+
+-- Deneme 13 (Bu-05): Parti_Lotlar için geçersiz kalite_durumu girme
+-- INSERT INTO Parti_Lotlar (varyant_id, lot_no, kalite_durumu) VALUES ((SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1), 'LOT-HATA-KALITE', 'BEKLEMEDE');
+-- Hata Mesajı: ERROR: new row for relation "parti_lotlar" violates check constraint "chk_parti_lotlar_kalite"
+-- Detay: Failing row contains (6, 1, null, LOT-HATA-KALITE, null, null, BEKLEMEDE).
+-- Tetiklenen Kısıt: chk_parti_lotlar_kalite (CHECK kalite_durumu IN ('KARANTINA', 'ONAYLI', 'RED') kısıtı)
