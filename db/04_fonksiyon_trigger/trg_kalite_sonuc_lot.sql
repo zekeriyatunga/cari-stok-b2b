@@ -3,9 +3,12 @@
 -- Tanım: docs/veri_sozlugu/00_nesneler.md dosyasında "trg_kalite_sonuc_lot"
 -- Gereksinim: 20, 25, 28, 44, 72 ve 73 numaralı tablolar.
 --
--- Kalite_Kontrol_Kayitlari AFTER INSERT: kritik bir kriterde uygun_mu = FALSE ise lot RED olur ve RED kalır.
+-- Kalite_Kontrol_Kayitlari AFTER INSERT / AFTER UPDATE OF uygun_mu (sonuç sonradan düzeltilince de çalışır).
+-- Kritik olmayan kriterin sonucu lotun durumunu değiştirmez; tetikleyici bu durumda hiçbir şey yapmaz.
+-- Kritik bir kriterde uygun_mu = FALSE ise lot RED olur ve RED kalır.
 -- Lot KARANTINA'daysa ve ürün kategorisi zincirindeki tüm kritik kriterler için uygun kayıt varsa lot ONAYLI olur.
--- Kritik olmayan kriterin sonucu lotun durumunu değiştirmez.
+-- Kritik kriteri olmayan kategorideki lot kendiliğinden onaylanmaz, elle onaylanır.
+-- Aynı lota aynı anda girilen sonuçlar birbirini görsün diye lot satırı önce FOR NO KEY UPDATE ile kilitlenir.
 
 CREATE OR REPLACE FUNCTION fn_kalite_sonuc_lot()
 RETURNS trigger
@@ -19,7 +22,13 @@ BEGIN
       FROM Kalite_Kontrol_Kriterleri
      WHERE kriter_id = NEW.kriter_id;
 
-    IF v_kritik AND NOT NEW.uygun_mu THEN
+    IF NOT v_kritik THEN
+        RETURN NULL;
+    END IF;
+
+    PERFORM 1 FROM Parti_Lotlar WHERE lot_id = NEW.lot_id FOR NO KEY UPDATE;
+
+    IF NOT NEW.uygun_mu THEN
         UPDATE Parti_Lotlar SET kalite_durumu = 'RED' WHERE lot_id = NEW.lot_id;
         RETURN NULL;
     END IF;
@@ -58,6 +67,6 @@ END;
 $$;
 
 CREATE TRIGGER trg_kalite_sonuc_lot
-AFTER INSERT ON Kalite_Kontrol_Kayitlari
+AFTER INSERT OR UPDATE OF uygun_mu ON Kalite_Kontrol_Kayitlari
 FOR EACH ROW
 EXECUTE FUNCTION fn_kalite_sonuc_lot();

@@ -6,7 +6,8 @@
 -- Varyant_Ozellik_Degerleri BEFORE INSERT/UPDATE: dolu olan değer sütunu özelliğin veri_tipi ile aynı olmalı
 -- (METIN → deger_metin, SAYI → deger_sayi, TARIH → deger_tarih, MANTIKSAL → deger_mantiksal). Ayrıca özellik,
 -- varyantın ürününün kategorisine ya da onun üst kategorilerinden birine tanımlı olmalı.
--- BEFORE DELETE: zorunlu bir özelliğin değeri silinemez. Varyant eklenirken zorunlu özelliklerin hepsinin
+-- BEFORE DELETE: zorunlu bir özelliğin değeri silinemez. UPDATE ile satırın varyantı veya özelliği de
+-- değiştirilemez (aynı etkiyi silme yoluyla yaratmasın), yalnız değer sütunları güncellenir. Varyant eklenirken zorunlu özelliklerin hepsinin
 -- girilmesi ürün ekleme ekranında (Tur 5) tamamlanacak.
 
 CREATE OR REPLACE FUNCTION fn_ozellik_deger_tip_kontrol()
@@ -30,6 +31,11 @@ BEGIN
                 USING ERRCODE = 'check_violation';
         END IF;
         RETURN OLD;
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND (NEW.varyant_id <> OLD.varyant_id OR NEW.ozellik_id <> OLD.ozellik_id) THEN
+        RAISE EXCEPTION 'Özellik değerinin varyantı veya özelliği değiştirilemez, satırı silip yeniden ekleyin'
+            USING ERRCODE = 'check_violation';
     END IF;
 
     SELECT veri_tipi, kategori_id INTO v_veri_tipi, v_ozellik_kategori_id
