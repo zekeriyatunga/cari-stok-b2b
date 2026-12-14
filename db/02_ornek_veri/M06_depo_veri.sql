@@ -1,6 +1,6 @@
 -- Modül M6 Örnek Verileri: Depo Yapısı ve Envanter
 -- Sahibi: Bugra
--- Ön koşul: db/kur.sql, M01_referans_veri.sql ve M02_isletme_veri.sql yüklenmiş olmalıdır.
+-- Ön koşul: db/kur.sql, M01_referans_veri.sql, M02_isletme_veri.sql ve M04_katalog_veri.sql yüklenmiş olmalıdır.
 -- Not: Kimlik (PK) sütunlarına değer verilmez, otomatik artar. INSERT sırası FK bağımlılık sırasındadır.
 
 -- 1. Hareket_Tipleri (43) — Sözlükteki 10 hareket tipi
@@ -66,4 +66,44 @@ INSERT INTO Depo_Bolgeleri (depo_id, kod, bolge_tipi) VALUES
     (SELECT depo_id FROM Depolar WHERE kod = 'DEP-SOG-01'),
     'SEVK-01',
     'SEVK'
+);
+
+-- 4. Depo_Lokasyonlari (41) — Her depo için bir GENEL lokasyon ve raf gözleri (toplam 5 lokasyon)
+INSERT INTO Depo_Lokasyonlari (bolge_id, koridor, raf, kat, goz, barkod, aktif_mi) VALUES
+(
+    (SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'MK-01'),
+    'GENEL', '00', '00', '00', 'LOC-MRK-GENEL', TRUE
+),
+(
+    (SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'),
+    'A', '01', '01', '01', 'LOC-MRK-A010101', TRUE
+),
+(
+    (SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'),
+    'A', '01', '02', '01', 'LOC-MRK-A010201', TRUE
+),
+(
+    (SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-SOG-01' AND b.kod = 'SEVK-01'),
+    'GENEL', '00', '00', '00', 'LOC-SOG-GENEL', TRUE
+),
+(
+    (SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-SOG-01' AND b.kod = 'SOG-01'),
+    'S', '01', '01', '01', 'LOC-SOG-S010101', TRUE
+);
+
+-- 5. Depo_Urun_Parametreleri (42) — 2 depo-ürün kritik stok parametresi
+INSERT INTO Depo_Urun_Parametreleri (depo_id, varyant_id, min_stok, max_stok, yeniden_siparis_miktari) VALUES
+(
+    (SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'),
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id LIMIT 1),
+    100.000,
+    2000.000,
+    500.000
+),
+(
+    (SELECT depo_id FROM Depolar WHERE kod = 'DEP-SOG-01'),
+    (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 1 LIMIT 1),
+    50.000,
+    NULL,
+    200.000
 );

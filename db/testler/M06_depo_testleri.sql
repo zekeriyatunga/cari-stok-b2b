@@ -44,3 +44,21 @@
 -- Hata Mesajı: ERROR: new row for relation "depo_bolgeleri" violates check constraint "chk_depo_bolgeleri_tip"
 -- Detay: Failing row contains (6, 1, HATA-01, GECERSIZ).
 -- Tetiklenen Kısıt: chk_depo_bolgeleri_tip (CHECK bolge_tipi IN (...) kısıtı)
+
+-- Deneme 8 (Bu-04): Depo_Lokasyonlari için aynı bölgede aynı raf adresini ikinci kez ekleme
+-- INSERT INTO Depo_Lokasyonlari (bolge_id, koridor, raf, kat, goz, barkod) VALUES ((SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'), 'A', '01', '01', '01', 'LOC-HATA-ADRES');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "uq_depo_lokasyonlari_adres"
+-- Detay: Key (bolge_id, koridor, raf, kat, goz)=(2, A, 01, 01, 01) already exists.
+-- Tetiklenen Kısıt: uq_depo_lokasyonlari_adres (UNIQUE(bolge_id, koridor, raf, kat, goz) tablo kısıtı)
+
+-- Deneme 9 (Bu-04): Depo_Lokasyonlari için aynı barkodu ikinci kez ekleme
+-- INSERT INTO Depo_Lokasyonlari (bolge_id, koridor, raf, kat, goz, barkod) VALUES ((SELECT b.bolge_id FROM Depo_Bolgeleri b JOIN Depolar d ON d.depo_id = b.depo_id WHERE d.kod = 'DEP-MRK-01' AND b.kod = 'RAF-A'), 'A', '99', '99', '99', 'LOC-MRK-A010101');
+-- Hata Mesajı: ERROR: duplicate key value violates unique constraint "depo_lokasyonlari_barkod_key"
+-- Detay: Key (barkod)=(LOC-MRK-A010101) already exists.
+-- Tetiklenen Kısıt: depo_lokasyonlari_barkod_key (UNIQUE kısıtı)
+
+-- Deneme 10 (Bu-04): Depo_Urun_Parametreleri için max_stok değerini min_stok değerinden küçük girme
+-- INSERT INTO Depo_Urun_Parametreleri (depo_id, varyant_id, min_stok, max_stok) VALUES ((SELECT depo_id FROM Depolar WHERE kod = 'DEP-MRK-01'), (SELECT varyant_id FROM Urun_Varyantlari ORDER BY varyant_id OFFSET 2 LIMIT 1), 100.000, 50.000);
+-- Hata Mesajı: ERROR: new row for relation "depo_urun_parametreleri" violates check constraint "chk_depo_urun_parametreleri_max_stok"
+-- Detay: Failing row contains (1, 3, 100.000, 50.000, null).
+-- Tetiklenen Kısıt: chk_depo_urun_parametreleri_max_stok (CHECK max_stok >= min_stok kısıtı)
