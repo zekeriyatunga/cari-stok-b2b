@@ -8,7 +8,7 @@ Bu dosya veri sözlüğünün 4. ve 5. bölümlerinin kopyasıdır. Her nesnenin
 - **trg_ozellik_deger_tip_kontrol** — Varyant_Ozellik_Degerleri BEFORE INSERT/UPDATE. Dolu değer sütunu, özelliğin veri_tipi ile uyuşmalı; zorunlu özellikler eksik bırakılamaz. *(Sahibi: Yoldas)*
 - **trg_fiyat_gecmisi** — Urun_Varyantlari AFTER UPDATE OF liste_fiyati. Eski ve yeni fiyatı Urun_Fiyat_Gecmisi'ne yazar. *(Sahibi: Yoldas)*
 - **trg_recete_bilesen_kontrol** — Recete_Bilesenleri BEFORE INSERT/UPDATE. Bileşen, reçetenin mamulü olamaz. *(Sahibi: Yoldas)*
-- **trg_kalite_sonuc_lot** — Kalite_Kontrol_Kayitlari AFTER INSERT. Kritik kriterde uygun_mu = FALSE ise lot RED; tüm kritik kriterler uygunsa ONAYLI olur. *(Sahibi: Yoldas)*
+- **trg_kalite_sonuc_lot** — Kalite_Kontrol_Kayitlari AFTER INSERT / AFTER UPDATE OF uygun_mu. Kritik kriterde uygun_mu = FALSE ise lot RED; tüm kritik kriterler uygunsa ONAYLI olur. *(Sahibi: Yoldas)*
 - **trg_stok_hareket_bakiye** — Stok_Hareketleri AFTER INSERT. Hareket tipinin yönüne göre Stok_Bakiyeleri satırını ekler/günceller (tek fiziksel değişim noktası). Fiziksel miktar eksiye düşerse CHECK hatası işlemi geri alır. *(Sahibi: Bugra)*
 - **trg_defter_degistirilemez** — Stok_Hareketleri ve Cari_Hareketler BEFORE UPDATE/DELETE. Değişikliği reddeder; düzeltme ters kayıtla yapılır. *(Sahibi: Bugra)*
 - **trg_sevk_uygunluk** — Irsaliye_Detaylari BEFORE INSERT. Kategori lot/seri/SKT zorunluluğu, lot RED veya KARANTINA, SKT geçmiş, zorunlu ürün belgesi geçersiz ve sevk toplamının sipariş miktarını aşması durumlarında reddeder. *(Sahibi: Bugra)*
