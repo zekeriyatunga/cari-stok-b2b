@@ -5,7 +5,9 @@
 
 CREATE TABLE Vergi_Daireleri (
     vergi_dairesi_id SERIAL PRIMARY KEY,
+    -- Vergi dairesinin bağlı olduğu il
     il_id INT NOT NULL REFERENCES Iller(il_id),
+    -- Daire kodu benzersizdir
     daire_kodu VARCHAR(10) NOT NULL UNIQUE,
     ad VARCHAR(100) NOT NULL
 );
