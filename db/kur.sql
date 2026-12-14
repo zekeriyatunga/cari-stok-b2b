@@ -6,6 +6,7 @@
 \set ON_ERROR_STOP on
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- şifre doğrulama (fn_kimlik_dogrula)
 
 \i db/01_tablolar/01_para_birimleri.sql
 \i db/01_tablolar/02_doviz_kurlari.sql
@@ -103,3 +104,6 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 \i db/01_tablolar/94_cari_mutabakatlar.sql
 \i db/01_tablolar/95_sistem_loglari.sql
 \i db/01_tablolar/96_bildirimler.sql
+
+-- Fonksiyonlar ve tetikleyiciler (tablolardan sonra)
+\i db/04_fonksiyon_trigger/fn_kimlik_dogrula.sql
