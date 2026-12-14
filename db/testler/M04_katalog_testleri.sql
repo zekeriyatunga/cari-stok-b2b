@@ -63,3 +63,21 @@
 -- Detay: Key (urun_id, varyant_adi)=(1, S Beden) already exists.
 -- Tetiklenen Kısıt: uq_urun_varyantlari_urun_ad (UNIQUE(urun_id, varyant_adi) tablo kısıtı)
 
+-- Deneme 11 (Yo-03): KDV %20 için mevcut süresiz dönemle çakışan ikinci bir dönem ekleme
+-- INSERT INTO Vergi_Oran_Donemleri (vergi_id, oran_yuzde, baslangic, bitis) VALUES ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'), 19.00, '2024-01-01', '2024-12-31');
+-- Hata Mesajı: ERROR: conflicting key value violates exclusion constraint "ex_vergi_oran_donemleri_cakisma"
+-- Detay: Key (vergi_id, daterange(baslangic, bitis, '[]'::text))=(3, [2024-01-01,2025-01-01)) conflicts with existing key (vergi_id, daterange(baslangic, bitis, '[]'::text))=(3, [2023-07-10,)).
+-- Tetiklenen Kısıt: ex_vergi_oran_donemleri_cakisma (EXCLUDE USING gist: aynı vergi_id ve çakışan daterange)
+
+-- Deneme 12 (Yo-03): Bitiş tarihi başlangıçtan önce olan dönem ekleme
+-- INSERT INTO Vergi_Oran_Donemleri (vergi_id, oran_yuzde, baslangic, bitis) VALUES ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV1'), 1.00, '2030-01-01', '2029-12-31');
+-- Hata Mesajı: ERROR: new row for relation "vergi_oran_donemleri" violates check constraint "chk_vergi_oran_donemleri_tarih"
+-- Detay: Failing row contains (8, 1, 1.00, 2030-01-01, 2029-12-31).
+-- Tetiklenen Kısıt: chk_vergi_oran_donemleri_tarih (CHECK bitis IS NULL OR bitis >= baslangic kısıtı)
+
+-- Deneme 13 (Yo-03): 100'den büyük oran (120) ekleme
+-- INSERT INTO Vergi_Oran_Donemleri (vergi_id, oran_yuzde, baslangic, bitis) VALUES ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'TEV_7_10'), 120.00, '2031-01-01', '2031-12-31');
+-- Hata Mesajı: ERROR: new row for relation "vergi_oran_donemleri" violates check constraint "chk_vergi_oran_donemleri_oran"
+-- Detay: Failing row contains (9, 4, 120.00, 2031-01-01, 2031-12-31).
+-- Tetiklenen Kısıt: chk_vergi_oran_donemleri_oran (CHECK oran_yuzde 0 ile 100 arası kısıtı)
+

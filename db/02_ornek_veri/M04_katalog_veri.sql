@@ -77,3 +77,12 @@ INSERT INTO Urun_Varyantlari (urun_id, muadil_grup_id, para_birimi_id, sku, gtin
     ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'ELD-NTR-001'), (SELECT grup_id FROM Muadil_Gruplari WHERE kod = 'MUADIL-NTR-ELD'), (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'ELD-NTR-001-M', '08691234500127', 'M Beden', 14.50),
     ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'MSK-CER-3K'), NULL, (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'MSK-CER-3K-MAVI', NULL, 'Mavi', 3.25),
     ((SELECT urun_id FROM Urunler WHERE urun_kodu = 'TRM-DIJ-01'), NULL, (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'), 'TRM-DIJ-01-STD', '08691234500134', 'Standart', 185.00);
+
+-- 9. Vergi_Oran_Donemleri (24) — KDV %20 ve %10 için art arda iki dönem (ikincisi süresiz), diğerleri tek dönem
+INSERT INTO Vergi_Oran_Donemleri (vergi_id, oran_yuzde, baslangic, bitis) VALUES
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'), 18.00, '2018-01-01', '2023-07-09'),
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV20'), 20.00, '2023-07-10', NULL),
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV10'), 8.00, '2018-01-01', '2023-07-09'),
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV10'), 10.00, '2023-07-10', NULL),
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'KDV1'), 1.00, '2018-01-01', NULL),
+    ((SELECT vergi_id FROM Vergi_Tanimlari WHERE kod = 'TEV_7_10'), 70.00, '2018-01-01', NULL);
