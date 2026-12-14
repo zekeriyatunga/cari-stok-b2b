@@ -1,7 +1,7 @@
 -- Modül M12 (Fatura ve İade, Tablo 79 ve 81) Örnek Verileri
 -- Sahibi: Emin
 -- Ön koşul: db/kur.sql, M01_referans_veri.sql, M02_isletme_veri.sql yüklü olmalı
--- Not: 2 fatura (TASLAK ve ONAYLANDI) ve 5 iade nedeni eklenir.
+-- Not: 2 fatura (her ikisi de başlangıçta TASLAK; 80_fatura_detaylari eklenince ONAYLANDI'ya çekilecek) ve 5 iade nedeni eklenir.
 
 INSERT INTO Iade_Nedenleri (kod, ad, kusurlu_mal_mi) VALUES
     ('HASARLI_URUN', 'Hasarlı veya Kırık Ürün', TRUE),
@@ -25,9 +25,9 @@ INSERT INTO Faturalar (
         (SELECT adres_id FROM Adresler WHERE isletme_id = 2 LIMIT 1),
         (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'),
         1.0000,
-        '2026-12-10',
-        '2027-01-10',
-        'ONAYLANDI'
+        '2027-01-22',
+        '2027-02-22',
+        'TASLAK'
     ),
     (
         'FTR2026000002',
@@ -39,7 +39,7 @@ INSERT INTO Faturalar (
         (SELECT adres_id FROM Adresler WHERE isletme_id = 2 LIMIT 1),
         (SELECT para_birimi_id FROM Para_Birimleri WHERE kod_iso = 'TRY'),
         1.0000,
-        '2026-12-14',
-        '2027-01-14',
+        '2027-01-25',
+        '2027-02-25',
         'TASLAK'
     );
